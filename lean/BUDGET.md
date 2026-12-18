@@ -1,0 +1,79 @@
+# The ordinary digit-sum test at any budget
+
+Added on 2026-12-18. No Lean source of the original project was changed, and
+neither new module is imported by the default target `Erdos406`. Five files
+are new.
+
+| File | Purpose |
+|---|---|
+| `Erdos406/ChunksAt.lean` | The sweep of `Chunks.lean` with the budget as an argument |
+| `Erdos406/Budget.lean` | The reduction of `Local122.lean` for any budget w and precision P ≥ 6 |
+| `verify_budget.py` | Runs the sweep for a chosen w and P and assembles the theorems |
+| `tools/KernelBudget8.lean` | Budget 8 by the kernel alone: digit sum at least 10 |
+| `tools/Explore.lean` | Exploration only: how deep the search survives |
+
+## What a passing sweep proves
+
+`Budget.lean` proves, with no finite-search hypothesis beyond the sweep itself,
+
+```lean
+theorem ordinary_ge_of_sweep (w P : Nat) (hP : 6 ≤ P) (hw : w % 2 = 0)
+    (h : sweepAt .ordinary w P = true) {n : Nat}
+    (hn : 8 < n) (hx : ¬ Weights.HasTwo n) : w + 2 ≤ Weights.ordinary n
+```
+
+together with `hasTwo_of_sweep` (the digit 2 as the conclusion) and
+`ordinary_bound_at` (the digit lies in positions r+1 through r+P).
+`sweepAt kind kind.budget p = sweep kind p` holds by `rfl`, so the budget 18
+result of the original project is the case w = 18.
+
+## Running it
+
+```sh
+lake build Erdos406.Budget
+python3 verify_budget.py --budget 20 --precision 160 --workers 8
+```
+
+The theorems land in `Checks/Ordinary20P160Native/Result.lean` as
+`digitSum22`, `digitTwo` and `localBound`. Repeat the command to resume.
+`--kernel` replaces `native_decide` by `decide +kernel`.
+
+## Status
+
+| Budget w | Precision | Proof mode | Result | Status |
+|---|---|---|---|---|
+| 8 | 50 | kernel only | digit sum ≥ 10 | passed, 36 s on one core (`lake env lean tools/KernelBudget8.lean`) |
+| 12 | 86 | native | digit sum ≥ 14 | passed, 9 s on six workers |
+| 18 | 122 | native | digit sum ≥ 20 | passed with the original `verify.py`, 132 s on twelve workers |
+| 20 | 160 | native | digit sum ≥ 22 | **not run yet** |
+| 22 | 170 or more | native | digit sum ≥ 24 | **not run yet** |
+
+Budget 8 at precision 49 leaves one surviving prefix, so 50 is the least
+precision there.
+
+## Choosing the precision and estimating the cost
+
+The sweep passes at precision P when no prefix survives P output digits.
+`tools/Explore.lean` reports the longest surviving prefix. Measured at center 0
+on rows r = 3 to 150 (r = 2 to 150 for budget 16):
+
+| Budget | 6 | 8 | 10 | 12 | 14 | 16 | 18 |
+|---|---|---|---|---|---|---|---|
+| Longest surviving prefix | 26 | 49 | 68 | 83 | 94 | 109 | 121 |
+
+The other four centers stayed below these values. The last entry is the sharp
+offset 122 of the original project minus one. The growth is 11 to 23 digits
+for every two units of budget, so 160 leaves a wide margin at budget 20 and a
+narrow one at budget 22. These numbers are measurements, not theorems.
+
+One center-0 job at precision 160 took 8 to 9 seconds at budget 18 and about
+60 seconds at budget 20 on an Apple M5 Pro. The whole budget 20 sweep has 491
+jobs and should need about three CPU-hours. Each further two units of budget
+multiply the cost by about seven.
+
+```sh
+lake env lean --run tools/Explore.lean ordinary 0 2 150 10 170
+```
+
+The arguments are mode, center, first r, last r, budget and precision. The
+interpreter is slow above budget 12.

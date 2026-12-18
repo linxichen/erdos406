@@ -1,0 +1,40 @@
+# OS and editor files
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Lean: build output, the proof blocks that verify.py and verify_budget.py
+# generate, and logs of optional runs of the sparse executable
+.lake/
+/lean/Checks/
+/lean/*.log
+
+# LaTeX build products. The compiled paper/erdos406.pdf is tracked.
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.dvi
+/paper/*.fdb_latexmk
+/paper/*.fls
+/paper/*.log
+/paper/*.out
+/paper/*.synctex.gz
+/paper/*.toc
+
+# C++ binaries and rerun outputs. The archived reproduction/*.log are tracked.
+/reproduction/search
+/reproduction/record
+/reproduction/ordinary
+/reproduction/*.new
+*.o
+*.dSYM/
+
+# Log of a run that is still in progress. Renamed when the run completes.
+*.partial

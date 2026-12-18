@@ -1,0 +1,6 @@
+Build completed successfully (3 jobs).
+SmokeKernel: 2 blocks on 1 workers. Proof mode: decide +kernel.
+[1/2] checked jobs 373..373 (3s)
+[2/2] checked jobs 374..374 (6s)
+'Erdos406.Checks.SmokeKernel.smoke' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: Checks/SmokeKernel/Result.lean (6s)

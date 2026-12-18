@@ -1,0 +1,55 @@
+Erdos406.middleIndexBound (i j l : Nat) (hi : i ≤ j) (hj : j ≤ l) (h2 : 3 ^ i + 3 ^ j + 3 ^ l - 1 ≠ 2)
+  (h8 : 3 ^ i + 3 ^ j + 3 ^ l - 1 ≠ 8) : ∃ p, p ≤ j + 25 ∧ 2 ^ (3 ^ i + 3 ^ j + 3 ^ l - 1) / 3 ^ p % 3 = 2
+Erdos406.optimalConstant (C : Nat) :
+  (∀ (i j l : Nat),
+      i ≤ j →
+        j ≤ l → 8 < 3 ^ i + 3 ^ j + 3 ^ l - 1 → ∃ p, p ≤ j + C ∧ 2 ^ (3 ^ i + 3 ^ j + 3 ^ l - 1) / 3 ^ p % 3 = 2) ↔
+    25 ≤ C
+Erdos406.equality_iff (i j l : Nat) (hij : i ≤ j) (hjl : j ≤ l) (h2 : triple i j l ≠ 2) (h8 : triple i j l ≠ 8) :
+  FirstAt (triple i j l) (j + 25) ↔ i = 20 ∧ j = 23 ∧ l = 29
+Erdos406.threePowers_congruent (i j l n : Nat) (hij : i ≤ j) (hjl : j ≤ l) (h2 : triple i j l ≠ 2)
+  (h8 : triple i j l ≠ 8) (hn : n % (2 * 3 ^ (j + 25)) = triple i j l % (2 * 3 ^ (j + 25))) :
+  ∃ p, p ≤ j + 25 ∧ trit n p = 2
+Erdos406.singleFirst (i : Nat) (hi : 4 ≤ i) : FirstAt (3 ^ i - 1) (i + 5)
+Erdos406.sharpWitness : FirstAt (3 ^ 20 + 3 ^ 23 + 3 ^ 29 - 1) 48
+'Erdos406.middleIndexBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.optimalConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.threePowers_congruent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.singleFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.sharpWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.ordinaryFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.balancedFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.balancedWeight16' depends on axioms: [propext, Quot.sound]
+'Erdos406.ordinarySum18' depends on axioms: [propext, Quot.sound]
+'Erdos406.ordinaryOffsetLowerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.balancedOffsetLowerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Erdos406.Sparse.signed18 (h : Sparse.sweep Sparse.Mode.balanced 160 = true) {n : Nat} (hn : 8 < n)
+  (hx : ¬Weights.HasTwo n) (pos neg : List Nat) (he : n + Weights.powSum neg = Weights.powSum pos) :
+  18 ≤ pos.length + neg.length
+Erdos406.Sparse.balanced18 (h : Sparse.sweep Sparse.Mode.balanced 160 = true) {n : Nat} (hn : 8 < n)
+  (hx : ¬Weights.HasTwo n) : 18 ≤ Weights.balanced n
+Erdos406.Sparse.balanced160_bound (runOK : Sparse.sweep Sparse.Mode.balanced 160 = true) (n r t : Nat) (he : n % 2 = 0)
+  (ht : t % 3 ≠ 0) (hw : Sparse.balancedPrefix n (r + 160) ≤ 16)
+  (hc : (∃ a, Weights.PositiveCenter n r t a) ∨ ∃ b, Weights.NegativeCenter n r t b) :
+  ∃ p, r < p ∧ p ≤ r + 160 ∧ trit n p = 2
+Erdos406.Sparse.ordinary20_at122 (h : Sparse.sweep Sparse.Mode.ordinary 122 = true) {n : Nat} (hn : 8 < n)
+  (hx : ¬Weights.HasTwo n) : 20 ≤ Weights.ordinary n
+Erdos406.Sparse.ordinary122_bound
+  (checks :
+    ∀ (j : Int × Nat),
+      j ∈ Sparse.jobs Sparse.Mode.ordinary 18 122 → (Sparse.build Sparse.Mode.ordinary j.fst j.snd 122).Excluded 18)
+  (n r t : Nat) (he : n % 2 = 0) (ht : t % 3 ≠ 0) (hw : Weights.ordinary n ≤ 18)
+  (hc : (∃ a, Weights.PositiveCenter n r t a) ∨ ∃ b, Weights.NegativeCenter n r t b) :
+  ∃ p, r < p ∧ p ≤ r + 122 ∧ trit n p = 2
+Erdos406.Sparse.ordinary122_sharp
+  (checks :
+    ∀ (j : Int × Nat),
+      j ∈ Sparse.jobs Sparse.Mode.ordinary 18 122 → (Sparse.build Sparse.Mode.ordinary j.fst j.snd 122).Excluded 18) :
+  ZeroCenterBound Weights.ordinary 18 122 ∧ ∀ (C : Nat), ZeroCenterBound Weights.ordinary 18 C → 122 ≤ C
+'Erdos406.Sparse.signed18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.Sparse.balanced18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.Sparse.balanced160_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.Sparse.ordinary20_at122' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.Sparse.ordinary122_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos406.Sparse.ordinary122_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]

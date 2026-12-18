@@ -1,0 +1,3 @@
+Build completed successfully (27 jobs).
+BalancedNative: checking a single block from job 160 only.
+PARTIAL: checked jobs 160..161 (262s). No sweep theorem requested.

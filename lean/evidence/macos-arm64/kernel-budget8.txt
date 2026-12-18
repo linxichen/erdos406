@@ -1,0 +1,5 @@
+@digitSum10 : ∀ {n : Nat}, 8 < n → ¬Weights.HasTwo n → 10 ≤ Weights.ordinary n
+'digitSum10' depends on axioms: [propext, Classical.choice, Quot.sound]
+real 56.42
+user 48.42
+sys 5.73

@@ -1,0 +1,12 @@
+Control passed: 10 6 48 cases, 3478 surviving prefixes
+Control passed: 40 7 198 cases, 369 surviving prefixes
+Single power offsets [7, 5, 5, 5, 5]
+Triple counts [1948, 5278] total 7226
+Largest offset from j 25
+Maximizers among representatives (i, j, ell, n, position) [(20, 23, 29, 68728007328110, 48)]
+Ordinary checks: 489 cases, 603557904 nodes, zero survivors
+Balanced checks: 798 cases, 49587893236 walk calls, zero survivors
+Walk calls by center Counter({0: 25759216904, -1: 13400348443, -3: 6545037300, 8: 2138353206, 2: 1744937383})
+489 ordinary cases, 168 nonzero witnesses, largest offset 122 at [(0, 26), (0, 41)]
+Balanced weight 16 example passed, r = 40 and b(n) = 188.
+The exponent 3^1000 - 1 gives b(n) = 1005.

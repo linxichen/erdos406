@@ -1,0 +1,15 @@
+balanced cases=48 budget=6 precision=10 survivors=3478 ms=1
+balanced cases=198 budget=7 precision=40 survivors=369 ms=208
+ordinary a=0 r=3 budget=8 precision=7 survivors=41
+ordinary cases=1 budget=8 precision=7 survivors=41 ms=0
+ordinary a=2 r=3 budget=8 precision=7 survivors=19
+ordinary cases=1 budget=8 precision=7 survivors=19 ms=0
+ordinary a=8 r=3 budget=8 precision=7 survivors=6
+ordinary cases=1 budget=8 precision=7 survivors=6 ms=0
+ordinary a=-1 r=3 budget=8 precision=7 survivors=11
+ordinary cases=1 budget=8 precision=7 survivors=11 ms=0
+ordinary a=-3 r=3 budget=8 precision=7 survivors=27
+ordinary cases=1 budget=8 precision=7 survivors=27 ms=0
+ordinary a=-3 r=4 budget=8 precision=7 survivors=0
+ordinary cases=1 budget=8 precision=7 survivors=0 ms=0
+Sparse controls passed.

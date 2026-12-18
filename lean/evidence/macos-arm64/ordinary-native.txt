@@ -1,0 +1,96 @@
+Build completed successfully (27 jobs).
+OrdinaryNative: 76 blocks on 12 workers. Proof mode: native_decide.
+[1/76] checked jobs 8..9 (15s)
+[2/76] checked jobs 6..7 (16s)
+[3/76] checked jobs 4..5 (17s)
+[4/76] checked jobs 2..3 (17s)
+[5/76] checked jobs 12..13 (19s)
+[6/76] checked jobs 14..15 (20s)
+[7/76] checked jobs 18..19 (20s)
+[8/76] checked jobs 10..11 (20s)
+[9/76] checked jobs 16..17 (21s)
+[10/76] checked jobs 22..23 (21s)
+[11/76] checked jobs 20..21 (21s)
+[12/76] checked jobs 0..1 (26s)
+[13/76] checked jobs 24..25 (36s)
+[14/76] checked jobs 26..27 (37s)
+[15/76] checked jobs 28..29 (38s)
+[16/76] checked jobs 30..31 (38s)
+[17/76] checked jobs 32..33 (39s)
+[18/76] checked jobs 34..35 (41s)
+[19/76] checked jobs 36..37 (41s)
+[20/76] checked jobs 38..39 (42s)
+[21/76] checked jobs 40..41 (42s)
+[22/76] checked jobs 42..43 (42s)
+[23/76] checked jobs 44..45 (42s)
+[24/76] checked jobs 46..47 (47s)
+[25/76] checked jobs 48..49 (57s)
+[26/76] checked jobs 50..51 (58s)
+[27/76] checked jobs 52..53 (59s)
+[28/76] checked jobs 54..55 (60s)
+[29/76] checked jobs 56..57 (61s)
+[30/76] checked jobs 58..59 (62s)
+[31/76] checked jobs 60..61 (63s)
+[32/76] checked jobs 64..65 (64s)
+[33/76] checked jobs 62..63 (64s)
+[34/76] checked jobs 66..67 (64s)
+[35/76] checked jobs 68..69 (64s)
+[36/76] checked jobs 70..71 (69s)
+[37/76] checked jobs 72..73 (79s)
+[38/76] checked jobs 74..75 (80s)
+[39/76] checked jobs 76..77 (81s)
+[40/76] checked jobs 78..79 (82s)
+[41/76] checked jobs 80..81 (83s)
+[42/76] checked jobs 82..83 (85s)
+[43/76] checked jobs 84..85 (85s)
+[44/76] checked jobs 86..87 (86s)
+[45/76] checked jobs 92..93 (86s)
+[46/76] checked jobs 88..89 (86s)
+[47/76] checked jobs 90..91 (87s)
+[48/76] checked jobs 94..95 (91s)
+[49/76] checked jobs 96..97 (101s)
+[50/76] checked jobs 98..99 (102s)
+[51/76] checked jobs 100..101 (104s)
+[52/76] checked jobs 102..103 (105s)
+[53/76] checked jobs 104..105 (106s)
+[54/76] checked jobs 106..107 (107s)
+[55/76] checked jobs 108..109 (107s)
+[56/76] checked jobs 110..111 (108s)
+[57/76] checked jobs 114..115 (108s)
+[58/76] checked jobs 112..113 (109s)
+[59/76] checked jobs 116..117 (109s)
+[60/76] checked jobs 118..119 (114s)
+[61/76] checked jobs 240..263 (115s)
+[62/76] checked jobs 264..287 (118s)
+[63/76] checked jobs 288..311 (119s)
+[64/76] checked jobs 132..143 (120s)
+[65/76] checked jobs 144..155 (121s)
+[66/76] checked jobs 156..167 (123s)
+[67/76] checked jobs 312..335 (123s)
+[68/76] checked jobs 336..358 (123s)
+[69/76] checked jobs 168..179 (124s)
+[70/76] checked jobs 180..191 (125s)
+[71/76] checked jobs 120..131 (126s)
+[72/76] checked jobs 192..203 (126s)
+[73/76] checked jobs 204..215 (127s)
+[74/76] checked jobs 216..227 (127s)
+[75/76] checked jobs 228..239 (127s)
+[76/76] checked jobs 359..374 (131s)
+'Erdos406.Checks.OrdinaryNative.allChecked' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Erdos406.Checks.OrdinaryNative.digitSum20' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Erdos406.Checks.OrdinaryNative.sharp122' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+PASS: Checks/OrdinaryNative/Result.lean (132s)
+python3 verify.py ordinary --workers 12  1467.92s user 24.49s system 1130% cpu 2:11.98 total
+exit=0

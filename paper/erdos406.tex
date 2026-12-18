@@ -1,0 +1,733 @@
+\pdfoutput=1
+\documentclass{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{#1}}
+\DeclareMathOperator{\wt}{w}
+\DeclareMathOperator{\ds}{s}
+
+\begin{document}
+
+\title{Ternary digits of powers of two at sparse exponents}
+
+% TODO(author): name, address and email.
+\author{Author Name}
+
+\date{December 18, 2026}
+
+\subjclass[2020]{Primary 11A63; Secondary 11D61, 68V20}
+\keywords{Powers of two, ternary expansion, balanced ternary, Erd\H{o}s
+problem 406, formal proof, Lean}
+
+\begin{abstract}
+Erd\H{o}s asked whether only finitely many powers of two can be written
+without the digit $2$ in base three. The known examples are $1$, $4$ and
+$256$. Let $b(n)$ be the position of the first digit $2$ in the ternary
+expansion of $2^n$. We prove three restrictions on the exponent.
+First, if $n=3^i+3^j+3^\ell-1$ with $i\le j\le \ell$ and $n\notin\{2,8\}$, then
+$b(n)\le j+25$, with equality exactly at $(i,j,\ell)=(20,23,29)$.
+Second, if $n>8$ and $2^n$ has no digit $2$, then the ternary digit sum of
+$n$ is at least $20$.
+Third, under the same hypothesis $n$ has at least $18$ nonzero digits in
+balanced ternary, so it is not a sum of fewer than $18$ signed powers of three.
+The second and third results come with bounds on the position of the digit,
+the first of which is sharp.
+The proofs reduce the unbounded parameters to finite computations by the
+$3$-adic lifting method of Ullberg and Audric.
+The first result and all reductions are checked by the kernel of the Lean~4
+proof assistant.
+The finite search behind the second result is checked by Lean's native
+evaluator. The search behind the third has so far been carried out by a C++
+program only.
+The unrestricted conjecture remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem}
+Which powers of two are sums of distinct powers of three? Equivalently, which
+powers of two have no digit $2$ in base three? Three examples are known:
+\[
+  2^0=1,\qquad 2^2=4=11_3,\qquad 2^8=256=100111_3 .
+\]
+Erd\H{o}s \cite{Erdos79} asked whether the list is finite. The stronger
+conjecture says that it ends here. This is Problem~406 in Bloom's
+collection \cite{Bloom406}. Gupta \cite{Gupta78} found no further example
+with $n\le 4373$, and Saye \cite{Saye22} extended the search to
+$n\le 2\cdot 3^{45}\approx 5.9\cdot 10^{21}$. A recent draft of Ullberg
+\cite{Ullberg} reports the range $n\le 3^{47}+2\cdot 3^{37}\approx 2.7\cdot
+10^{22}$. Narkiewicz \cite{Narkiewicz80}
+showed that the number of $n\le X$ for which $2^n$ omits the digit $2$ is at
+most $1.62\,X^{\log_3 2}$. Lagarias \cite{Lagarias09} studied a $3$-adic
+generalization of the problem. Dimitrov and Howe \cite{DimitrovHowe25} showed
+that $1$, $4$ and $256$ are the only powers of two that are sums of at most
+$25$ distinct powers of three. Both the finiteness question and the stronger
+conjecture remain open.
+
+The results above restrict the power $2^n$ or the size of $n$. This paper
+restricts the shape of the exponent instead. The exponents treated here may
+have arbitrarily many digits.
+
+\subsection{Notation}
+Positions of digits are counted from the right, and the units digit has
+position $0$. For integers $n,p\ge 0$ the digit of $2^n$ at position $p$ is
+$\lfloor 2^n/3^p\rfloor \bmod 3$. We write
+\[
+  b(n)=\min\{\,p\ge 0 : \text{the digit of $2^n$ at position $p$ is $2$}\,\},
+\]
+and $b(n)=\infty$ if $2^n$ has no digit $2$. Thus $b(0)=b(2)=b(8)=\infty$, and
+the conjecture says that $b(n)<\infty$ for every other $n$.
+
+For $n\ge 0$ let $\ds(n)$ be the sum of the ternary digits of $n$, so a digit
+$2$ counts twice. Every integer has a unique expansion in \emph{balanced
+ternary}, with digits in $\{-1,0,1\}$. Let $\wt(n)$ be the number of nonzero
+digits of that expansion. By Lemma~\ref{lem:signed}, $\wt(n)$ is the least
+number of terms in any expression of $n$ as a sum of signed powers of three,
+with repeated powers allowed.
+
+\subsection{Results}
+
+\begin{theorem}[Three powers of three, minus one]\label{thm:three}
+Let $0\le i\le j\le \ell$ and $n=3^i+3^j+3^\ell-1$, and suppose
+$n\notin\{2,8\}$. Then
+\[
+  b(n)\le j+25 .
+\]
+Equality holds if and only if $(i,j,\ell)=(20,23,29)$. Moreover
+$b(m)\le j+25$ for every integer $m\ge 0$ with
+$m\equiv n \pmod{2\cdot 3^{j+25}}$.
+\end{theorem}
+
+In particular $25$ is the least constant $C$ such that $b(n)\le j+C$ for all
+such $n>8$. The two excluded values are $n=2$ and $n=8$, which come from the
+triples $(0,0,0)$ and $(1,1,1)$.
+
+\begin{proposition}[One power of three, minus one]\label{prop:single}
+We have $b(3^3-1)=10$, and $b(3^i-1)=i+5$ for every $i\ge 4$.
+\end{proposition}
+
+For example, the first digit $2$ of $2^{3^{1000}-1}$ is at position $1005$.
+
+For the next two results we use the following decomposition, which goes back
+to Ullberg \cite{Ullberg} and Audric \cite{Audric}.
+
+\begin{definition}\label{def:center}
+A \emph{center decomposition} of an even integer $n\ge 0$ is a triple
+$(a,r,t)$ of integers with
+\[
+  n=a+3^r t,\qquad t\ge 1,\qquad 3\nmid t,
+\]
+where either $a\in\{0,2\}$ and $r\ge 2$, or $a\in\{8,-1\}$ and $r\ge 3$, or
+$a=-3$ and $r\ge 2$. The number $a$ is the \emph{center}.
+\end{definition}
+
+By Lemma~\ref{lem:centers}, every even $n>8$ with $b(n)>3$ has a center
+decomposition.
+
+\begin{theorem}[Ternary digit sum]\label{thm:ordinary}
+\leavevmode
+\begin{enumerate}
+\item If $n>8$ and $b(n)=\infty$, then $\ds(n)\ge 20$.
+\item Let $n$ be even with $\ds(n)\le 18$, and let $(a,r,t)$ be a center
+decomposition of $n$. Then $2^n$ has a digit $2$ at some position $p$ with
+$r<p\le r+122$.
+\item The constant $122$ is optimal for the center $0$. Let $n_{\mathrm{o}}$ be
+the sum of the powers $3^k$ over the list
+\[
+ k=26,26,27,28,39,40,43,48,75,86,94,100,104,113,113,127,131,132 .
+\]
+Then $\ds(n_{\mathrm{o}})=18$, the exact power of three dividing
+$n_{\mathrm{o}}$ is $3^{26}$, and $b(n_{\mathrm{o}})=148=26+122$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Signed powers of three]\label{thm:balanced}
+\leavevmode
+\begin{enumerate}
+\item If $n>8$ and $b(n)=\infty$, then $\wt(n)\ge 18$. Equivalently, every
+expression of $n$ as a sum of signed powers of three has at least $18$
+terms, even if powers are repeated.
+\item Let $n$ be even with center decomposition $(a,r,t)$. If at most $16$ of
+the balanced digits of $n$ in positions $0$ through $r+159$ are nonzero,
+then $2^n$ has a digit $2$ at some position $p$ with $r<p\le r+160$.
+\item For the center $0$ the constant $160$ cannot be replaced by a number
+below $148$. Let
+\begin{align*}
+ n_{\mathrm{b}} &= 3^{51}+3^{72}+3^{90}+3^{110}+3^{111}+3^{140}+3^{144}+3^{148}\\
+   &\quad -\bigl(3^{40}+3^{42}+3^{47}+3^{57}+3^{65}+3^{96}+3^{116}+3^{142}\bigr).
+\end{align*}
+Then $\wt(n_{\mathrm{b}})=16$, the exact power of three dividing
+$n_{\mathrm{b}}$ is $3^{40}$, and $b(n_{\mathrm{b}})=188=40+148$.
+\end{enumerate}
+\end{theorem}
+
+The exponent $3^{1000}-1$ shows that the two measures are far apart: its
+digit sum is $2000$, while $\wt(3^{1000}-1)=2$.
+
+\subsection{How the results are verified}\label{ss:status}
+Each proof has two parts. A reduction brings the unbounded parameters down to
+a finite list of cases, and a computation settles the cases. Table~\ref{tab:status}
+shows what has checked each part. The Lean development is described in
+Section~\ref{sec:lean}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}ll@{}}
+\toprule
+Statement & Reduction & Finite computation \\
+\midrule
+Theorem~\ref{thm:three}, Proposition~\ref{prop:single}
+  & kernel & kernel, $7{,}228$ triples \\
+Theorem~\ref{thm:ordinary}(1),(2)
+  & kernel & native, $375$ cases; C++ \\
+Theorem~\ref{thm:balanced}(1),(2)
+  & kernel & C++ only, $798$ cases \\
+The witnesses in Theorems~\ref{thm:three}, \ref{thm:ordinary}(3),
+\ref{thm:balanced}(3)
+  & & kernel \\
+\bottomrule
+\end{tabular}
+\caption{What checks each result. ``Kernel'' means the Lean kernel alone,
+``native'' means Lean's native evaluator (Section~\ref{ss:native}), and
+``C++'' means the programs of Section~\ref{sec:search}.}\label{tab:status}
+\end{table}
+
+\begin{remark}
+Parts (1) and (2) of Theorem~\ref{thm:balanced} currently depend on a
+C++ search that no proof assistant has checked. Lean proves that they follow
+from a Boolean statement \lean{sweep .balanced 160 = true}, and a script
+that evaluates this statement inside Lean is part of the project. Its full run
+had not finished when this draft was written.
+\end{remark}
+
+\subsection{Earlier work on these restrictions}
+The lifting identity of Section~\ref{sec:lifting}, the five centers of
+Definition~\ref{def:center} and the stabilization in $r$ follow Ullberg
+\cite{Ullberg} and Audric \cite{Audric}. Ullberg reports the bound
+$\wt(n)\ge 14$ and Audric the bound $\wt(n)\ge 16$, together with a local
+statement of the kind in Theorem~\ref{thm:balanced}(2) for budget $14$ and
+offset $122$. Theorem~\ref{thm:balanced} raises the bound to $18$. For the
+family of Theorem~\ref{thm:three}, the abstract of Yu \cite{Yu} states the
+bound $b(n)\le j+64$ conditionally on four finite checks.
+Theorem~\ref{thm:three} is unconditional and replaces $64$ by the optimal
+$25$. The same abstract gives the position $i+5$ for the exponents $3^i-1$
+with $i\ge 4$, which is the subject of Proposition~\ref{prop:single}. These
+three sources are recent drafts that have not been refereed, and we rely on
+none of their results: every statement used here is proved below and
+checked in Lean to the extent shown in Table~\ref{tab:status}. We make no
+claim of priority for the method.
+
+\section{Lifting and blocks of digits}\label{sec:lifting}
+
+Odd exponents give a digit $2$ at position $0$, since $2^n\equiv 2\pmod 3$ for
+odd $n$. For even exponents put
+\[
+  g=-2,
+\]
+so that $g^n=2^n$ and $g\equiv 1\pmod 3$. Negative powers of $g$ are taken
+modulo a power of three, where $g$ is invertible. Put $D_r=3^{r+1}$ and define
+the integers $U_r$ by
+\[
+  g^{3^r}=1+D_rU_r .
+\]
+Cubing gives
+\begin{equation}\label{eq:U}
+  U_0=-1,\qquad U_{r+1}=U_r+D_rU_r^2+3^{2r+1}U_r^3 .
+\end{equation}
+In particular $U_r\equiv -1\pmod 3$, and $U_s\equiv U_r\pmod{D_r}$ for
+$s\ge r$.
+
+\begin{lemma}[Lifting]\label{lem:lift}
+For every integer $u$ and $1\le p\le r+1$,
+\[
+  g^{3^r u}\equiv 1+D_r\,u\,U_r \pmod{D_r3^{p}} .
+\]
+\end{lemma}
+
+\begin{proof}
+For $u\ge 0$ expand $(1+D_rU_r)^u$ by the binomial theorem. Every term after
+the second is divisible by $D_r^2$, and $D_r3^p$ divides $D_r^2$ because
+$p\le r+1$. For negative $u$ use the inverse $1-D_rU_r$ of $1+D_rU_r$ modulo
+$D_r^2$.
+\end{proof}
+
+\begin{corollary}[Period]\label{cor:period}
+If $m,n\ge 0$ and $m\equiv n\pmod{2\cdot 3^k}$, then $2^m\equiv 2^n
+\pmod{3^{k+1}}$. So $2^m$ and $2^n$ have the same digits in positions $0$
+through $k$.
+\end{corollary}
+
+\begin{proof}
+We may assume $m\ge n$. Then $m-n=3^k\cdot 2q$ with $q\ge 0$, and
+$2^{m-n}=g^{3^k\cdot 2q}\equiv 1\pmod{D_k}$ by Lemma~\ref{lem:lift}.
+\end{proof}
+
+The next lemma determines a whole block of digits from a short part of the
+exponent.
+
+\begin{lemma}[Blocks]\label{lem:block}
+Let $n=a+3^ru\ge 0$ with integers $a$, $u$ and $r\ge 0$, and let
+$1\le p\le r+1$. Let $L_r$ be the least nonnegative residue of $g^a$ modulo
+$D_r$. Then
+the digits of $g^n$ in positions $0$ through $r$ are those of $L_r$, and the
+digits in positions $r+1$ through $r+p$ represent the integer
+\begin{equation}\label{eq:block}
+  Z_r(u)\equiv \frac{g^a-L_r}{D_r}+g^a\,u\,U_r \pmod{3^p}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:lift}, $g^n\equiv g^a+D_r\,g^a u U_r\pmod{D_r3^p}$. Write
+$g^a\equiv L_r+D_rc\pmod{D_r3^p}$, where $c=(g^a-L_r)/D_r$ is an integer
+modulo $3^p$. Then $g^n\equiv L_r+D_r(c+g^auU_r)\pmod{D_r3^p}$ and
+$0\le L_r<D_r$.
+\end{proof}
+
+\begin{corollary}[Stability in $r$]\label{cor:stable}
+Let $1\le p\le r+1$ and let $n=a+3^ru$ be even.
+\begin{enumerate}
+\item If $a\in\{0,2,8\}$ and $g^a<D_r$, then the low digits are those of
+$g^a\in\{1,4,256\}$ and $Z_r(u)\equiv g^a\,u\,U_r$.
+\item If $a=-1$, then the digits in positions $0$ through $r$ are all equal to
+$1$, and $Z_r(u)\equiv -(1+u\,U_r)/2$.
+\item If $a=-3$, let $c_r\in\{1,3\}$ satisfy $c_rD_r\equiv 1\pmod 8$. Then
+$L_r=(c_rD_r-1)/8$, which has no digit $2$, and
+$Z_r(u)\equiv -(c_r+u\,U_r)/8$.
+\end{enumerate}
+For fixed $p$ and $u$, the residue of $Z_r(u)$ modulo $3^p$ is the same for
+all $r\ge p-1$ in cases \textup{(1)} and \textup{(2)}, and depends only on
+the parity of $r$ in case \textup{(3)}. In all three cases the digits in
+positions $0$ through $r$ contain no $2$.
+\end{corollary}
+
+\begin{proof}
+In case (1) the first term of \eqref{eq:block} vanishes. In case (2) we have
+$g^{-1}=-1/2$, so $L_r=(D_r-1)/2$, whose digits are all $1$, and the first
+term is $-1/2$. In case (3) we have $g^{-3}=-1/8$, and $8L_r=c_rD_r-1\equiv
+-1\pmod{D_r}$ with $0\le L_r<D_r$. The first term is $-c_r/8$. Since
+$9\equiv 1\pmod 8$, the number $c_r$ depends only on the parity of $r$, and
+$L_r$ is a sum of distinct powers of $9$. Finally $U_r\equiv U_{p-1}
+\pmod{3^p}$ for $r\ge p-1$.
+\end{proof}
+
+\begin{remark}[Why the full problem resists this method]
+For any $r\ge 2$ take $n=2\cdot 3^r$. Then $2^n\equiv 1\pmod{3^{r+1}}$. No
+fixed number of low digits can therefore detect a $2$ for all exponents. The
+arguments below move the window of inspected digits with the exponent.
+\end{remark}
+
+\section{Three powers of three, minus one}\label{sec:three}
+
+Let $n=3^i+3^j+3^\ell-1$ with $0\le i\le j\le \ell$ and $n\notin\{2,8\}$. We
+reduce the unbounded indices to $7{,}226$ triples and five single powers.
+
+\subsection{The reduction}
+\emph{Capping the last gap.} If $\ell>j+25$, replace $\ell$ by $j+25$. This
+changes $n$ by $3^{j+25}(3^{\ell-j-25}-1)$, a multiple of $2\cdot 3^{j+25}$. By
+Corollary~\ref{cor:period} the digits through position $j+25$ are unchanged.
+The same corollary gives the assertion of Theorem~\ref{thm:three} about
+congruent exponents once the bound is established. From now on
+$e=\ell-j\le 25$.
+
+\emph{Case 1: $i\le 2$.} Take $a=3^i-1\in\{0,2,8\}$, $r=j$ and $u=1+3^{e}$,
+so that $g^a\in\{1,4,256\}$. For $j\ge 25$ apply
+Corollary~\ref{cor:stable}(1) with $p=25$: the low digits contain no $2$, and
+the block of $25$ digits above position $j$ agrees with the block for
+$j=25$. It therefore suffices to test $i\le j\le 25$ with all $26$ gaps $e$.
+
+\emph{Case 2: $i\ge 3$ and $j\ge i+7$.} Here $3^j+3^\ell$ is a multiple of
+$2\cdot 3^{i+7}$, so by Corollary~\ref{cor:period} the digits through position
+$i+7$ are those for the exponent $3^i-1$. For $i=3,4,5,6,7$ the offsets
+$b(3^i-1)-i$ are $7,5,5,5,5$. Corollary~\ref{cor:stable}(2) with $u=1$ and
+$p=7$ shows that the test at $i=7$ covers every larger $i$. So
+$b(n)\le i+7\le j$.
+
+\emph{Case 3: $i\ge 3$ and $d=j-i\le 6$.} Write $n=-1+3^iu$ with
+$u=1+3^d+3^{d+e}$, and apply Corollary~\ref{cor:stable}(2) with $r=i$ and
+$p=d+25\le 31$. The low digits are all $1$, and for $i\ge 30$ the block
+reaching position $j+25$ does not depend on $i$. It suffices to test
+$3\le i\le 31$ with both gaps fixed.
+
+\subsection{The exact calculation}
+For each retained triple compute $2^n$ modulo $3^{j+26}$ and read its digits.
+There are $1{,}948$ tests in Case~1 and $5{,}278$ in Case~3. In all of them
+$b(n)\le j+24$, except at $(20,23,29)$, where $b(n)=j+25$. None of the indices
+or gaps of this triple is a capped value, so no other triple reduces to it,
+and the equality case is unique. For $n=3^{20}+3^{23}+3^{29}-1
+=68728007328110$ the last $49$ digits of $2^n$ are
+\[
+ \mathbf{2}\,100111010110110100111010100111111111111111111111 ,
+\]
+and the leading $2$ shown is at position $48=23+25$. This proves
+Theorem~\ref{thm:three}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:single}]
+By Corollary~\ref{cor:stable}(2) with $u=1$ and $p=7$, the seven digits of
+$2^{3^i-1}$ above position $i$ are the same for all $i\ge 6$, and the digits
+below are all $1$. At $i=6$ the first $2$ among them is at offset $5$. The
+values $b(26)=10$, $b(80)=9$ and $b(242)=10$ are computed directly.
+\end{proof}
+
+\section{Sparse exponents}\label{sec:sparse}
+
+\subsection{Five centers}
+
+\begin{lemma}\label{lem:centers}
+Let $n>8$ be even with $b(n)>3$. Then $n$ modulo $27$ lies in
+$\{0,2,8,15,18,20,24,26\}$, and $n$ has a center decomposition $(a,r,t)$ with
+$a$ given by Table~\ref{tab:centers} and $r=v_3(n-a)$, the exponent of the
+exact power of three dividing $n-a$.
+\end{lemma}
+
+\begin{proof}
+The four lowest digits of $2^n$ depend only on $n$ modulo $54$ by
+Corollary~\ref{cor:period}, hence for even $n$ only on $n$ modulo $27$. Checking
+the $27$ powers of $g$ modulo $81$ leaves the eight residues listed. In each
+case $3^{r_0}$ divides $n-a$, where $r_0$ is the minimum in the table.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+ & & & Balanced & \multicolumn{2}{c}{Ordinary cases} \\
+$n \bmod 27$ & Center $a$ & Minimum $r$ & $P=160$ & $P=160$ & $P=122$ \\
+\midrule
+$0,\ 18$  & $0$  & $2$ & $160$ & $158$ & $120$ \\
+$2,\ 20$  & $2$  & $2$ & $160$ & $158$ & $120$ \\
+$8$       & $8$  & $3$ & $159$ & $157$ & $119$ \\
+$26$      & $-1$ & $3$ & $159$ & $7$   & $7$ \\
+$15,\ 24$ & $-3$ & $2$ & $160$ & $9$   & $9$ \\
+\midrule
+Total     &      &     & $798$ & $489$ & $375$ \\
+\bottomrule
+\end{tabular}
+\caption{The five centers and the number of values of $r$ that the searches
+of Section~\ref{sec:search} treat at precision $P$.}\label{tab:centers}
+\end{table}
+
+\subsection{Counting the cost of the digits}
+
+\begin{lemma}\label{lem:signed}
+If $n=\sum_k c_k3^k$ with integers $c_k$, almost all zero, then
+$\sum_k|c_k|\ge \wt(n)$. Equality holds for the balanced expansion.
+\end{lemma}
+
+\begin{proof}
+If $z=3q+d$ with $|d|\le 1$, then $|q|+|d|\le |z|$. Replace $c_0$ by its
+balanced remainder $d$ and add the quotient $q$ to $c_1$. This does not
+increase $\sum_k|c_k|$. Continuing with the next position produces the
+balanced expansion of $n$.
+\end{proof}
+
+\begin{lemma}\label{lem:cost}
+Let $(a,r,t)$ be a center decomposition of $n$. Then
+\[
+  \wt(n)=\wt(a)+\wt(t),
+\]
+with $\wt(0)=0$, $\wt(2)=\wt(8)=2$ and $\wt(-1)=\wt(-3)=1$. For $a\ge 0$ we have
+$\ds(n)=\ds(a)+\ds(t)$, with $\ds(2)=2$ and $\ds(8)=4$. For $a<0$,
+\[
+  \ds(n)=2r-\ds(-a-1)+\ds(t-1).
+\]
+Moreover $\wt(n)\equiv \ds(n)\equiv n\pmod 2$.
+\end{lemma}
+
+\begin{proof}
+Since $2|a|<3^r$, the balanced digits of $a$ and of $3^rt$ do not overlap.
+For $a\ge 0$ the same holds for ordinary digits. For $a<0$ borrow one unit
+from $t$: we have $n=3^r(t-1)+(3^r-1)-(-a-1)$, and subtracting $-a-1\in\{0,2\}$
+from a string of $r$ twos gives digit sum $2r-\ds(-a-1)$. The parity statement
+holds because $3^k\equiv 1\pmod 2$.
+\end{proof}
+
+By parity it suffices to exclude $\wt(n)\le 16$ and, separately,
+$\ds(n)\le 18$ for the exponents of Lemma~\ref{lem:centers}. The condition
+$\ds(n)\le 18$ forces $r\le 9$ at the center $-1$ and $r\le 10$ at the center
+$-3$.
+
+\subsection{A finite limit on \texorpdfstring{$r$}{r}}
+Fix a precision $P$ and test the $P$ positions $r+1$ through $r+P$. Digits of
+$t$ beyond its lowest $P$ cannot affect them, by Corollary~\ref{cor:period}.
+For $r\ge P-1$ Corollary~\ref{cor:stable} applies with $p=P$: at the
+nonnegative centers and at the center $-1$ the block depends only on $t$, and
+at the center $-3$ only on $t$ and the parity of $r$. So finitely many
+values of $r$ represent all others. For balanced digits and $P=160$ we keep
+every allowed $r\le 161$, where $160$ and $161$ represent the tail. For
+ordinary digits we stop at $P-1$ for the nonnegative centers and at the limits
+$9$ and $10$ for the negative ones. Table~\ref{tab:centers} gives the
+resulting numbers of cases.
+
+\section{The finite searches}\label{sec:search}
+
+\subsection{The search tree}
+Fix a center $a$, an index $r$, a precision $P$ and a budget $W$. Let
+$M=3^{r+1+P}$ and start from the residue $Y_0=g^a \bmod M$. Read the digits
+$c_0,c_1,\dots$ of $t$ from the right, with $c_k\in\{-1,0,1\}$ in the balanced
+search and $c_k\in\{0,1,2\}$ in the ordinary one, and $c_0\ne 0$. Choosing
+$c_k$ replaces the current residue by
+\[
+  Y_{k+1}=Y_k\,g^{3^{r+k}c_k} \bmod M .
+\]
+The digit costs $|c_k|$, respectively $c_k$, and the cost of the center is
+charged at the start as in Lemma~\ref{lem:cost}. For a negative center in the
+ordinary search the first digit costs $c_0-1$, which accounts for $t-1$.
+Because $g^{3^{r+k}}\equiv 1\pmod{3^{r+k+1}}$, the digit of $Y_{k+1}$ at
+position $r+1+k$ is final. A branch is rejected when this digit is $2$ or the
+budget is exceeded. A \emph{survivor} is a branch of length $P$.
+
+\begin{proposition}\label{prop:sound}
+Suppose the search for $(a,r)$ with precision $P$ and budget $W$ has no
+survivor. Let $n=a+3^rt$ be even with $3\nmid t$ and cost at most $W$. Then
+$2^n$ has a digit $2$ at some position $p$ with $r<p\le r+P$.
+\end{proposition}
+
+\begin{proof}
+The lowest $P$ digits of $t$ form a branch within the budget, and its final
+residue is $2^n \bmod M$, because $g^{3^{r+P}}\equiv 1\pmod M$. If none of the
+digits of $2^n$ in positions $r+1$ through $r+P$ were $2$, the branch would be
+a survivor.
+\end{proof}
+
+For the local statement in Theorem~\ref{thm:balanced}(2) only the cost of the
+lowest $r+160$ balanced digits of $n$ enters, because the branch has
+length $P=160$.
+
+\subsection{A block implementation}
+The C++ programs read $t$ in blocks of five ternary digits. For a prefix
+ending just before exponent position $i$, let $Y$ be its current residue.
+Appending a block $d$ replaces $Y$ by $Yg^{3^id}$ modulo $M$, and the choice
+is rejected if it exceeds the budget or gives a $2$ at one of the positions
+$i+1$ through $i+5$. When the budget reaches zero only zero blocks remain, and
+these are checked as well.
+
+Exact multiplication is avoided between checkpoints. At a checkpoint take
+$L\le\min(35,i+1)$ remaining positions, a multiple of five, and put
+$z=\lfloor Y/D_i\rfloor$ and $h=YU_i$, both reduced modulo $3^{35}$. By
+Lemma~\ref{lem:lift}, for any continuation $v$ the window represents $z+hv$
+modulo $3^L$. The slope $h$ is a unit modulo $3$, so exactly $32$ of the $243$
+possible blocks give a next output block without a $2$. These choices are
+tabulated. Writing $v=d+243v'$ shows that the slope stays fixed and the next
+intercept is $\lfloor (z+hd)/243\rfloor$ modulo $3^{L-5}$. For signed blocks
+$121\cdot 3^{35}$ is added before the division. In both versions the
+numerator lies in $[0,3^{40})$ and fits in an unsigned $64$-bit word. The
+residue $Y$ is recomputed by exact modular multiplication whenever the window
+runs out.
+
+\subsection{Outcomes}
+Neither search found a survivor.
+
+\emph{Balanced digits, budget $16$, precision $160$.} The program
+\file{search.cpp} treated the $798$ cases with $49{,}587{,}893{,}236$ recursive
+calls. A separate one-digit implementation in Python agrees with it on $246$
+scaled-down cases, at precision $10$ with budget $6$ and at precision $40$
+with budget $7$, where survivors exist ($3{,}478$ and $369$ in total).
+By Proposition~\ref{prop:sound}, Lemma~\ref{lem:centers} and parity this
+gives Theorem~\ref{thm:balanced}(1),(2).
+
+\emph{Ordinary digits, budget $18$.} At precision $160$ there are $489$
+cases. The program \file{record.cpp} treated them with five-digit blocks and
+recorded the largest offset of a first digit $2$, and \file{ordinary.cpp}
+repeated the search with four-digit blocks and $603{,}557{,}904$ nodes. The
+largest offset is $122$. It is attained at the center $0$ for $r=26$ and
+$r=41$, and the exponent $n_{\mathrm{o}}$ of Theorem~\ref{thm:ordinary} is the
+witness for $r=26$. Since no branch survives $122$ positions, the search can
+be run at precision $122$, where it has $375$ cases. This is the run that
+Lean evaluates. It gives Theorem~\ref{thm:ordinary}.
+
+\section{Formal verification in Lean 4}\label{sec:lean}
+
+The Lean development uses Lean~4.24.0 \cite{Lean4} with its bundled standard
+library and no other dependency. It has about $3{,}100$ lines.
+
+\subsection{What the kernel checks}
+The declarations in Table~\ref{tab:lean} are proved with no axioms beyond
+the three standard ones of Lean (\lean{propext}, \lean{Classical.choice},
+\lean{Quot.sound}). The finite table behind Theorem~\ref{thm:three} has
+$7{,}228$ triples, including the two excluded ones, and is evaluated by the
+kernel (\lean{decide +kernel}). The last two rows are conditional: each
+theorem there takes the Boolean statement ``the sweep returns \lean{true}''
+as a hypothesis.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}
+                >{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule
+Statement & Lean declarations \\
+\midrule
+Theorem~\ref{thm:three}
+  & \lean{middleIndexBound}, \lean{equality\_iff}, \lean{optimalConstant},
+    \lean{threePowers\_congruent} \\
+Proposition~\ref{prop:single}
+  & \lean{singleThree}, \lean{singleFirst} \\
+The three witnesses
+  & \lean{sharpWitness}, \lean{ordinaryFirst}, \lean{balancedFirst},
+    \lean{ordinaryOffsetLowerBound}, \lean{balancedOffsetLowerBound} \\
+Corollary~\ref{cor:period}
+  & \lean{period} \\
+Lemma~\ref{lem:centers}, Lemma~\ref{lem:cost}
+  & \lean{Weights.centers} \\
+Lemma~\ref{lem:signed}
+  & \lean{Weights.balanced\_le\_signed\_count},
+    \lean{Weights.balanced\_attained} \\
+Stability in $r$ (Corollary~\ref{cor:stable})
+  & \lean{Stability.window} \\
+Proposition~\ref{prop:sound}
+  & \lean{Sparse.reject\_of\_zero}, \lean{Sparse.reach\_pos},
+    \lean{Sparse.reach\_neg} \\
+Theorem~\ref{thm:ordinary}, given the sweep
+  & \lean{Sparse.ordinary20\_at122}, \lean{Sparse.ordinary122\_bound},
+    \lean{Sparse.ordinary122\_sharp} \\
+Theorem~\ref{thm:balanced}(1),(2), given the sweep
+  & \lean{Sparse.signed18}, \lean{Sparse.balanced18},
+    \lean{Sparse.balanced160\_bound} \\
+\bottomrule
+\end{tabular}
+\caption{Kernel-checked declarations, in the namespace
+\lean{Erdos406}.}\label{tab:lean}
+\end{table}
+
+The statements are phrased with natural-number division and remainder only.
+The main one reads
+\[
+  \forall\, i\le j\le \ell,\quad n\ne 2,\ n\ne 8 \ \Longrightarrow\
+  \exists\, p\le j+25,\quad \lfloor 2^{n}/3^{p}\rfloor \bmod 3 = 2 ,
+\]
+with $n=3^i+3^j+3^\ell-1$.
+
+\subsection{What the native evaluator checks}\label{ss:native}
+A sweep is a Boolean function that, for every case of
+Table~\ref{tab:centers}, recomputes the multipliers, checks that later
+multipliers cannot change earlier digits, and counts the survivors of the
+one-digit search of Section~\ref{sec:search}. Lean evaluates it with
+\lean{native\_decide}, in blocks that a kernel-checked lemma joins. This adds
+the axioms \lean{Lean.ofReduceBool} and \lean{Lean.trustCompiler}: one trusts
+the Lean compiler and its arbitrary-precision arithmetic in addition to the
+kernel. No output of the C++ programs is read.
+
+The ordinary sweep at precision $122$ has $375$ cases and gives
+\lean{digitSum20} and \lean{sharp122}, that is Theorem~\ref{thm:ordinary}. On
+an Apple M5~Pro it took $132$ seconds on twelve workers, about $24$
+processor-minutes.
+The balanced sweep at precision $160$ has $798$ cases. Its reduction is
+kernel-checked, but its full evaluation in Lean had not finished when this
+draft was written, as noted in Section~\ref{ss:status}.
+
+\subsection{Other budgets}
+The reduction for the digit sum is also formalized for an arbitrary budget
+(\lean{ordinary\_ge\_of\_sweep}): for even $w$ and $P\ge 6$, a passing sweep
+with budget $w$ and precision $P$ gives $\ds(n)\ge w+2$ whenever $n>8$ and
+$b(n)=\infty$. For $w=8$ and $P=50$ the sweep is small enough for the kernel
+alone, which proves $\ds(n)\ge 10$ without the native evaluator. The sweep
+for $w=20$ has not been run.
+
+\section{Reproducing the computations}
+
+% TODO(author): add the URL of the repository.
+The repository accompanying this paper has three parts.
+\begin{itemize}
+\item \file{lean/} contains the Lean project. The command \file{sh check.sh}
+builds it, prints the statements with their axioms and runs small controls.
+The scripts \file{verify.py} and \file{verify\_budget.py} run the sweeps.
+\item \file{reproduction/} contains the C++ searches, their logs, and Python
+scripts that need only the standard library. The script \file{three.py}
+repeats the calculation of Section~\ref{sec:three} in a few seconds, and
+\file{verifyrecords.py} checks every recorded witness by modular powers.
+\item \file{paper/} contains this text.
+\end{itemize}
+A surviving prefix in any of the searches would be an unresolved case, not a
+counterexample to the conjecture.
+
+\section{Questions}
+
+\begin{enumerate}
+\item What is the best constant in Theorem~\ref{thm:balanced}(2)? It lies
+between $148$ and $160$.
+\item The searches grow by a factor of roughly $7$ (ordinary) and $15$
+(balanced) for every two units of budget. How far can the bounds $20$ and
+$18$ be raised?
+\item Theorem~\ref{thm:three} treats exponents $n$ for which $n+1$ is a sum
+of three powers of three. A sum of four powers gives an odd exponent. Is
+there a comparable sharp bound when $n+1$ is a sum of five powers of three?
+\end{enumerate}
+
+\subsection*{Acknowledgements and use of AI tools}
+% TODO(author): complete this statement, naming the tools used at each stage.
+This draft was prepared with computer assistance, including AI tools, and has
+not been externally reviewed. The Lean statements listed in
+Section~\ref{sec:lean} do not depend on that assistance being correct: they
+are checked by Lean as described there.
+
+\begin{thebibliography}{99}
+
+\bibitem{Audric}
+M.~Audric, \emph{A balanced ternary weight bound for exceptional exponents in
+the Erd\H{o}s ternary-digit problem}, aiXiv:2612.05536v3, December 2026.
+\url{https://aixiv.online/html/2612.05536v3}
+
+\bibitem{Bloom406}
+T.~F.~Bloom, \emph{Erd\H{o}s Problem \#406}.
+\url{https://www.erdosproblems.com/406}
+
+\bibitem{DimitrovHowe25}
+V.~S.~Dimitrov and E.~W.~Howe, \emph{Powers of 3 with few nonzero bits and a
+conjecture of Erd\H{o}s}, Rocky Mountain J. Math. \textbf{55} (2025), no.~1.
+doi:10.1216/rmj.2025.55.45, arXiv:2105.06440.
+
+\bibitem{Erdos79}
+P.~Erd\H{o}s, \emph{Some unconventional problems in number theory}, Math.
+Mag. \textbf{52} (1979), no.~2, 67--70.
+
+\bibitem{Gupta78}
+H.~Gupta, \emph{Powers of 2 and sums of distinct powers of 3}, Univ. Beograd.
+Publ. Elektrotehn. Fak. Ser. Mat. Fiz. No.~602--633 (1978), 151--158.
+
+\bibitem{Lagarias09}
+J.~C.~Lagarias, \emph{Ternary expansions of powers of 2}, J. Lond. Math. Soc.
+(2) \textbf{79} (2009), no.~3, 562--588. arXiv:math/0512006.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming
+language}, in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci.
+12699, Springer, 2021, 625--635.
+
+\bibitem{Narkiewicz80}
+W.~Narkiewicz, \emph{A note on a paper of H. Gupta concerning powers of 2
+and 3}, Univ. Beograd. Publ. Elektrotehn. Fak. Ser. Mat. Fiz.
+No.~678--715 (1980), 173--174.
+
+\bibitem{Saye22}
+R.~I.~Saye, \emph{On two conjectures concerning the ternary digits of powers
+of two}, J. Integer Seq. \textbf{25} (2022), Article 22.3.4. arXiv:2202.13256.
+
+\bibitem{Ullberg}
+P.~Ullberg, \emph{Verified intervals and restrictions on exceptional
+exponents for powers of two in base three}, aiXiv:2612.01791v4, December 2026.
+\url{https://aixiv.online/html/2612.01791v4}
+
+\bibitem{Yu}
+Y.~Yu, \emph{Erd\H{o}s's conjecture holds conditionally when $k+1$ is a sum of
+three powers of 3}, aiXiv:2612.02173, December 2026,
+doi:10.5281/zenodo.24803733. \url{https://aixiv.online/abs/2612.02173}
+
+\end{thebibliography}
+
+\end{document}
