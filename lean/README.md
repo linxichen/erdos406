@@ -30,7 +30,7 @@ The text files under evidence record the runs and are never read by the prover.
 
 On Linux x86_64 (evidence/linux-x86_64) the test run passed a clean build, the standalone theorem, all small controls, and the two-job smoke test in both proof modes. All 375 ordinary cases then passed with native_decide, and Lean accepted the combined digit-sum and sharpness theorems. The ordinary run took about 5 minutes 44 seconds on eight workers. Lean also checked full-budget balanced jobs 160 and 161 (center 2, r = 2 and 3) as a sample.
 
-On macOS arm64 (evidence/macos-arm64, an Apple M5 Pro, 2026-12-18) the clean build, the audit, the standalone theorem, the controls and both smoke tests passed. The ordinary run passed in 2 minutes 12 seconds on twelve workers. All 798 balanced cases then passed with native_decide, and Lean accepted signedWeight18 and signedTerms18. The balanced run took 7 hours 15 minutes, about 110 worker-hours. It was stopped once on purpose after 319 of the 639 blocks, to raise the number of workers from fourteen to seventeen, and resumed from the cache. Its log therefore has two parts, balanced-native-part1.txt and balanced-native-part2.txt. The files ordinary-audit.txt and balanced-audit.txt are the outputs of tools/UseOrdinary.lean and tools/UseBalanced.lean.
+On macOS arm64 (evidence/macos-arm64, an Apple M5 Pro, 2026-12-18) the clean build, the audit, the standalone theorem, the controls and both smoke tests passed. The ordinary run passed in 2 minutes 12 seconds on twelve workers. All 798 balanced cases then passed with native_decide, and Lean accepted signedWeight18 and signedTerms18. The balanced run took 7 hours 15 minutes, about 110 worker-hours. It was stopped once on purpose after 319 of the 639 blocks, to raise the number of workers from fourteen to seventeen, and resumed from the cache. Its log therefore has two parts, balanced-native-part1.txt and balanced-native-part2.txt. The files ordinary-audit.txt and balanced-audit.txt are the outputs of tools/UseOrdinary.lean and tools/UseBalanced.lean. On 2026-12-19 the digit-sum sweep at budget 20 (verify_budget.py, 491 jobs at precision 160) passed in 21 minutes on sixteen workers. It proves digitSum22, and its log is ordinary-budget20-native.txt. The files ordinary-budget20-audit.txt and all-budgets.txt are the outputs of tools/UseBudget20.lean and tools/AllBudgets.lean.
 
 The mathematical reduction for the 798-job signed proof passes the kernel audit on its own. The earlier C++ search in ../reproduction is independent evidence.
 
@@ -45,7 +45,8 @@ The mathematical reduction for the 798-job signed proof passes the kernel audit 
 | Concrete ordinary and balanced witnesses | Erdos406.ordinaryFirst, Erdos406.balancedFirst | Default kernel build |
 | Ordinary digit sum at least 20 and sharp local offset 122 | Erdos406.Sparse.ordinary20_at122, ordinary122_sharp | Default reduction plus the ordinary sweep |
 | At least 18 signed terms and a local prefix bound | Erdos406.Sparse.signed18, balanced160_bound | Default reduction plus the balanced sweep |
-| Digit sum at least w + 2 from a sweep at any even budget w | Erdos406.Sparse.ordinary_ge_of_sweep | Erdos406.Budget plus a sweep, see BUDGET.md |
+| Digit sum at least w + 2 from a sweep at any even budget w | Erdos406.Sparse.ordinary_ge_of_sweep | Erdos406.Budget plus a sweep, see BUDGET.md. Budget 20 gives 22 |
+| The full conjecture, if the sweep passes at arbitrarily large even budgets | Erdos406.conjecture_of_budgets | Erdos406.AllBudgets, kernel only. The hypothesis is not proved, see BUDGET.md |
 
 The mathematical statements are printed by `lake env lean Audit.lean`. In particular, inspect the left-hand hypotheses of each theorem. A theorem taking a Boolean equality as an argument still needs a proof of that equality. The default build verifies the reductions to finite checks. It proves the three-power theorem outright.
 
@@ -81,6 +82,8 @@ import Checks.OrdinaryNative.Result
 An example that uses the result for every exponent above 8 with digit sum at most 19 is included. Run `lake env lean tools/UseOrdinary.lean` after the native ordinary proof passes.
 
 After the balanced run, the analogous names are Erdos406.Checks.BalancedNative.signedWeight18 and Erdos406.Checks.BalancedNative.signedTerms18. The allChecked theorem also discharges the hypothesis of Erdos406.Sparse.balanced160_bound when you import Erdos406.Local160. Run `lake env lean tools/UseBalanced.lean` to print all three statements with their axioms.
+
+After the budget 20 run of verify_budget.py, the names are Erdos406.Checks.Ordinary20P160Native.digitSum22, digitTwo and localBound. Run `lake env lean tools/UseBudget20.lean` to print them. BUDGET.md describes this run and the reduction of the full conjecture to the sweeps at all budgets.
 
 ## What is trusted
 

@@ -42,7 +42,7 @@ expansion of $2^n$. We prove three restrictions on the exponent.
 First, if $n=3^i+3^j+3^\ell-1$ with $i\le j\le \ell$ and $n\notin\{2,8\}$, then
 $b(n)\le j+25$, with equality exactly at $(i,j,\ell)=(20,23,29)$.
 Second, if $n>8$ and $2^n$ has no digit $2$, then the ternary digit sum of
-$n$ is at least $20$.
+$n$ is at least $22$.
 Third, under the same hypothesis $n$ has at least $18$ nonzero digits in
 balanced ternary, so it is not a sum of fewer than $18$ signed powers of three.
 The second and third results come with bounds on the position of the digit,
@@ -143,7 +143,7 @@ decomposition.
 \begin{theorem}[Ternary digit sum]\label{thm:ordinary}
 \leavevmode
 \begin{enumerate}
-\item If $n>8$ and $b(n)=\infty$, then $\ds(n)\ge 20$.
+\item If $n>8$ and $b(n)=\infty$, then $\ds(n)\ge 22$.
 \item Let $n$ be even with $\ds(n)\le 18$, and let $(a,r,t)$ be a center
 decomposition of $n$. Then $2^n$ has a digit $2$ at some position $p$ with
 $r<p\le r+122$.
@@ -194,7 +194,9 @@ Statement & Reduction & Finite computation \\
 \midrule
 Theorem~\ref{thm:three}, Proposition~\ref{prop:single}
   & kernel & kernel, $7{,}228$ triples \\
-Theorem~\ref{thm:ordinary}(1),(2)
+Theorem~\ref{thm:ordinary}(1)
+  & kernel & native, $491$ cases; C++ \\
+Theorem~\ref{thm:ordinary}(2)
   & kernel & native, $375$ cases; C++ \\
 Theorem~\ref{thm:balanced}(1),(2)
   & kernel & native, $798$ cases; C++ \\
@@ -396,22 +398,24 @@ case $3^{r_0}$ divides $n-a$, where $r_0$ is the minimum in the table.
 
 \begin{table}[ht]
 \centering
-\begin{tabular}{@{}cccccc@{}}
+\begin{tabular}{@{}ccccccc@{}}
 \toprule
- & & & Balanced & \multicolumn{2}{c}{Ordinary cases} \\
-$n \bmod 27$ & Center $a$ & Minimum $r$ & $P=160$ & $P=160$ & $P=122$ \\
+ & & & Balanced & \multicolumn{3}{c}{Ordinary} \\
+ & & & $W=16$ & $W=18$ & $W=18$ & $W=20$ \\
+$n \bmod 27$ & Center $a$ & Minimum $r$ & $P=160$ & $P=160$ & $P=122$ & $P=160$ \\
 \midrule
-$0,\ 18$  & $0$  & $2$ & $160$ & $158$ & $120$ \\
-$2,\ 20$  & $2$  & $2$ & $160$ & $158$ & $120$ \\
-$8$       & $8$  & $3$ & $159$ & $157$ & $119$ \\
-$26$      & $-1$ & $3$ & $159$ & $7$   & $7$ \\
-$15,\ 24$ & $-3$ & $2$ & $160$ & $9$   & $9$ \\
+$0,\ 18$  & $0$  & $2$ & $160$ & $158$ & $120$ & $158$ \\
+$2,\ 20$  & $2$  & $2$ & $160$ & $158$ & $120$ & $158$ \\
+$8$       & $8$  & $3$ & $159$ & $157$ & $119$ & $157$ \\
+$26$      & $-1$ & $3$ & $159$ & $7$   & $7$   & $8$ \\
+$15,\ 24$ & $-3$ & $2$ & $160$ & $9$   & $9$   & $10$ \\
 \midrule
-Total     &      &     & $798$ & $489$ & $375$ \\
+Total     &      &     & $798$ & $489$ & $375$ & $491$ \\
 \bottomrule
 \end{tabular}
 \caption{The five centers and the number of values of $r$ that the searches
-of Section~\ref{sec:search} treat at precision $P$.}\label{tab:centers}
+of Section~\ref{sec:search} treat with budget $W$ at precision
+$P$.}\label{tab:centers}
 \end{table}
 
 \subsection{Counting the cost of the digits}
@@ -450,9 +454,9 @@ holds because $3^k\equiv 1\pmod 2$.
 \end{proof}
 
 By parity it suffices to exclude $\wt(n)\le 16$ and, separately,
-$\ds(n)\le 18$ for the exponents of Lemma~\ref{lem:centers}. The condition
-$\ds(n)\le 18$ forces $r\le 9$ at the center $-1$ and $r\le 10$ at the center
-$-3$.
+$\ds(n)\le 20$ for the exponents of Lemma~\ref{lem:centers}. For an even
+budget $W$ the condition $\ds(n)\le W$ forces $r\le W/2$ at the center $-1$
+and $r\le W/2+1$ at the center $-3$.
 
 \subsection{A finite limit on \texorpdfstring{$r$}{r}}
 Fix a precision $P$ and test the $P$ positions $r+1$ through $r+P$. Digits of
@@ -463,7 +467,7 @@ at the center $-3$ only on $t$ and the parity of $r$. So finitely many
 values of $r$ represent all others. For balanced digits and $P=160$ we keep
 every allowed $r\le 161$, where $160$ and $161$ represent the tail. For
 ordinary digits we stop at $P-1$ for the nonnegative centers and at the limits
-$9$ and $10$ for the negative ones. Table~\ref{tab:centers} gives the
+just given for the negative ones. Table~\ref{tab:centers} gives the
 resulting numbers of cases.
 
 \section{The finite searches}\label{sec:search}
@@ -523,7 +527,7 @@ residue $Y$ is recomputed by exact modular multiplication whenever the window
 runs out.
 
 \subsection{Outcomes}
-Neither search found a survivor.
+None of the searches found a survivor.
 
 \emph{Balanced digits, budget $16$, precision $160$.} The program
 \file{search.cpp} treated the $798$ cases with $49{,}587{,}893{,}236$ recursive
@@ -543,21 +547,29 @@ largest offset is $122$. It is attained at the center $0$ for $r=26$ and
 $r=41$, and the exponent $n_{\mathrm{o}}$ of Theorem~\ref{thm:ordinary} is the
 witness for $r=26$. Since no branch survives $122$ positions, the search can
 be run at precision $122$, where it has $375$ cases. This is the run that
-Lean evaluates. It gives Theorem~\ref{thm:ordinary}.
+Lean evaluates. It gives Theorem~\ref{thm:ordinary}(2), and with the witness
+$n_{\mathrm{o}}$ also part~(3).
+
+\emph{Ordinary digits, budget $20$.} At precision $160$ there are $491$
+cases. The program \file{ordinary.cpp} treated them with
+$4{,}504{,}504{,}959$ nodes and found no survivor, and Lean evaluates the same
+cases. By Proposition~\ref{prop:sound}, Lemma~\ref{lem:centers} and parity
+this gives Theorem~\ref{thm:ordinary}(1).
 
 \section{Formal verification in Lean 4}\label{sec:lean}
 
 The Lean development uses Lean~4.24.0 \cite{Lean4} with its bundled standard
-library and no other dependency. It has about $3{,}100$ lines.
+library and no other dependency. It has about $3{,}200$ lines.
 
 \subsection{What the kernel checks}
 The declarations in Table~\ref{tab:lean} are proved with no axioms beyond
 the three standard ones of Lean (\lean{propext}, \lean{Classical.choice},
 \lean{Quot.sound}). The finite table behind Theorem~\ref{thm:three} has
 $7{,}228$ triples, including the two excluded ones, and is evaluated by the
-kernel (\lean{decide +kernel}). The last two rows are conditional: each
+kernel (\lean{decide +kernel}). The last three rows are conditional: each
 theorem there takes the Boolean statement ``the sweep returns \lean{true}''
-as a hypothesis.
+as a hypothesis, the last one for an infinite family of sweeps
+(Section~\ref{ss:budgets}).
 
 \begin{table}[ht]
 \centering\small
@@ -586,12 +598,14 @@ Stability in $r$ (Corollary~\ref{cor:stable})
 Proposition~\ref{prop:sound}
   & \lean{Sparse.reject\_of\_zero}, \lean{Sparse.reach\_pos},
     \lean{Sparse.reach\_neg} \\
-Theorem~\ref{thm:ordinary}, given the sweep
-  & \lean{Sparse.ordinary20\_at122}, \lean{Sparse.ordinary122\_bound},
+Theorem~\ref{thm:ordinary}, given the sweeps
+  & \lean{Sparse.ordinary\_ge\_of\_sweep}, \lean{Sparse.ordinary122\_bound},
     \lean{Sparse.ordinary122\_sharp} \\
 Theorem~\ref{thm:balanced}(1),(2), given the sweep
   & \lean{Sparse.signed18}, \lean{Sparse.balanced18},
     \lean{Sparse.balanced160\_bound} \\
+The conjecture, given the sweeps at all budgets
+  & \lean{conjecture\_of\_budgets} \\
 \bottomrule
 \end{tabular}
 \caption{Kernel-checked declarations, in the namespace
@@ -616,10 +630,16 @@ the axioms \lean{Lean.ofReduceBool} and \lean{Lean.trustCompiler}: one trusts
 the Lean compiler and its arbitrary-precision arithmetic in addition to the
 kernel. No output of the C++ programs is read.
 
-The ordinary sweep at precision $122$ has $375$ cases and gives
-\lean{digitSum20} and \lean{sharp122}, that is Theorem~\ref{thm:ordinary}. On
-an Apple M5~Pro it took $132$ seconds on twelve workers, about $24$
-processor-minutes.
+The ordinary sweep with budget $18$ at precision $122$ has $375$ cases. With
+\lean{ordinary122\_bound} it gives Theorem~\ref{thm:ordinary}(2), and its
+consequence \lean{sharp122} is the bound at the center $0$ together with the
+optimality of $122$ in part~(3). On an Apple M5~Pro it took $132$ seconds on
+twelve workers, about $24$ processor-minutes.
+The ordinary sweep with budget $20$ at precision $160$ has $491$ cases and
+gives \lean{digitSum22}, that is Theorem~\ref{thm:ordinary}(1), and
+\lean{localBound}, the analogue of part~(2) for $\ds(n)\le 20$ with $160$
+in place of $122$. On the same machine it took $21$ minutes on
+sixteen workers, about $5$ processor-hours.
 The balanced sweep at precision $160$ has $798$ cases and gives
 \lean{signedWeight18} and \lean{signedTerms18}, that is
 Theorem~\ref{thm:balanced}(1), and with \lean{balanced160\_bound} also
@@ -627,13 +647,25 @@ Theorem~\ref{thm:balanced}(2). On the same machine it took $7$ hours and
 $15$ minutes on fourteen and later seventeen workers, about $110$
 processor-hours.
 
-\subsection{Other budgets}
+\subsection{Other budgets}\label{ss:budgets}
 The reduction for the digit sum is also formalized for an arbitrary budget
 (\lean{ordinary\_ge\_of\_sweep}): for even $w$ and $P\ge 6$, a passing sweep
 with budget $w$ and precision $P$ gives $\ds(n)\ge w+2$ whenever $n>8$ and
 $b(n)=\infty$. For $w=8$ and $P=50$ the sweep is small enough for the kernel
 alone, which proves $\ds(n)\ge 10$ without the native evaluator. The sweep
-for $w=20$ has not been run.
+for $w=20$ and $P=160$ is the one behind Theorem~\ref{thm:ordinary}(1). The
+sweep for $w=22$ has not been run.
+
+Every exponent has a finite digit sum. The conjecture itself would therefore
+follow if the sweep passed at arbitrarily large even budgets, each at a
+precision of its own. This implication is formalized and checked by the
+kernel (\lean{conjecture\_of\_budgets}). It does not bring a proof closer:
+the hypothesis is an infinite family of finite computations, each further two
+units of budget multiply the search by about seven, and we know no argument
+that treats all budgets at once. The hypothesis also asks
+for more than the conjecture, namely for each budget a bound on the position
+of the digit $2$ above $r$ that is uniform in $r$, and we do not know whether
+it follows from the conjecture.
 
 \section{Reproducing the computations}
 
@@ -658,11 +690,14 @@ counterexample to the conjecture.
 \item What is the best constant in Theorem~\ref{thm:balanced}(2)? It lies
 between $148$ and $160$.
 \item The searches grow by a factor of roughly $7$ (ordinary) and $15$
-(balanced) for every two units of budget. How far can the bounds $20$ and
+(balanced) for every two units of budget. How far can the bounds $22$ and
 $18$ be raised?
 \item Theorem~\ref{thm:three} treats exponents $n$ for which $n+1$ is a sum
 of three powers of three. A sum of four powers gives an odd exponent. Is
 there a comparable sharp bound when $n+1$ is a sum of five powers of three?
+\item Does the sweep for the digit sum pass at every even budget, at a
+precision depending on the budget? By Section~\ref{ss:budgets} this would
+prove the conjecture.
 \end{enumerate}
 
 \subsection*{Acknowledgements and use of AI tools}

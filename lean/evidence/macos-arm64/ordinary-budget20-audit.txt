@@ -1,0 +1,12 @@
+Erdos406.Checks.Ordinary20P160Native.digitSum22 {n : Nat} (hn : 8 < n) (hx : ¬Weights.HasTwo n) :
+  22 ≤ Weights.ordinary n
+Erdos406.Checks.Ordinary20P160Native.digitTwo (n : Nat) (hn : 8 < n) (hs : Weights.ordinary n ≤ 21) :
+  ∃ p, 2 ^ n / 3 ^ p % 3 = 2
+Erdos406.Checks.Ordinary20P160Native.localBound (n r t : Nat) (he : n % 2 = 0) (ht : t % 3 ≠ 0)
+  (hw : Weights.ordinary n ≤ 20) (hc : (∃ a, Weights.PositiveCenter n r t a) ∨ ∃ b, Weights.NegativeCenter n r t b) :
+  ∃ q, r < q ∧ q ≤ r + 160 ∧ trit n q = 2
+'Erdos406.Checks.Ordinary20P160Native.digitSum22' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]

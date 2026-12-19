@@ -41,14 +41,17 @@ On macOS, `ordinary.cpp` builds with Apple clang and GMP from Homebrew. `search.
 
     clang++ -std=c++17 -O3 -I"$(brew --prefix)/include" -L"$(brew --prefix)/lib" ordinary.cpp -lgmpxx -lgmp -o ordinary
 
-On 2026-12-18 this build of `ordinary.cpp` reproduced `ordinary18.log` byte for byte on an Apple M5 Pro in 142 seconds. `search.cpp` and `record.cpp` were not rerun on that machine.
+On 2026-12-18 this build of `ordinary.cpp` reproduced `ordinary18.log` byte for byte on an Apple M5 Pro in 142 seconds. On 2026-12-19 the same build ran weight 20 in 1,052 seconds with no survivor. Its output is `ordinary20.log`, which covers 491 cases with 4,504,504,959 nodes. `search.cpp` and `record.cpp` were not rerun on that machine. To repeat the weight 20 run:
+
+    ./ordinary 20 > ordinary20.new
+    cmp ordinary20.log ordinary20.new
 
 ## Files and audit details
 
 * search.cpp handles balanced ternary. Its output balanced16.log has columns for total budget, center a, valuation r, recursive walk calls, exact checkpoints, deepest checkpoint, surviving prefixes, and elapsed seconds. The deepest checkpoint does not measure the position of the first digit 2.
 * tests.py compares scaled versions of the balanced search against a one-trit Python search. At precision 10 and weight 6 there are 3,478 surviving prefixes across 48 cases. At precision 40 and weight 7 there are 369 across 198 cases. These nonempty tests deliberately trigger the survivor exit code. It also checks the coverage of the saved logs. To rerun the full calculations use the C++ commands above. full-tests.log is the output of a complete run.
 * record.cpp handles ordinary ternary digit sum with five-trit blocks. The first seven columns of record18.log have the same interpretation as for the balanced run. Column eight is the largest observed first-2 offset above 95, with 95 as the reporting floor. Column nine is a witness, or zero when the floor was not exceeded. Direct scanning begins at the first checkpoint with at least 60 digits processed. A witness may have a high power of three added to make its exponent even, which cannot change any tested output digit.
-* ordinary.cpp is the second search for the ordinary-sum bound, using four-trit blocks and GMP residues. The field deepest in ordinary18.log is the running maximum recursion depth in trits. This run reached depth 116, so every eight-trit lookahead fit within precision 160. Use the specified weight 18. The code is intended for the stated parameters.
+* ordinary.cpp is the second search for the ordinary-sum bound, using four-trit blocks and GMP residues. The field deepest in ordinary18.log is the running maximum recursion depth in trits. This run reached depth 116, so every eight-trit lookahead fit within precision 160. The run with weight 20, ordinary20.log, reached depth 132, so the same holds there. Use one of these two weights. The code is intended for the stated parameters.
 * three.log is the output of three.py.
 * All three searches work with g = -2. For even exponents its powers are the desired powers of 2. Lifting, the five centers, and parity stabilization follow Ullberg and Audric. The paper links their drafts. The optimization in search.cpp adds the nonnegative bias 121 times 3^35 before dividing by 243. The product with a negative digit uses defined unsigned arithmetic modulo 2^64. Since the final numerator is between zero and 3^40 - 1, the resulting unsigned value equals the required nonnegative integer.
 

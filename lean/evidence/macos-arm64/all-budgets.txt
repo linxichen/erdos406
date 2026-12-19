@@ -1,0 +1,6 @@
+def Erdos406.Conjecture : Prop :=
+∀ (n : Nat), (∀ (p : Nat), 2 ^ n / 3 ^ p % 3 ≠ 2) ↔ n = 0 ∨ n = 2 ∨ n = 8
+def Erdos406.BudgetsPass : Prop :=
+∀ (s : Nat), ∃ w P, s ≤ w ∧ w % 2 = 0 ∧ 6 ≤ P ∧ Sparse.sweepAt Sparse.Mode.ordinary w P = true
+conjecture_of_budgets : BudgetsPass → Conjecture
+'Erdos406.conjecture_of_budgets' depends on axioms: [propext, Classical.choice, Quot.sound]

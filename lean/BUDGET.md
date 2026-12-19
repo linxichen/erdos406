@@ -1,8 +1,9 @@
 # The ordinary digit-sum test at any budget
 
-Added on 2026-12-18. No Lean source of the original project was changed, and
-neither new module is imported by the default target `Erdos406`. Five files
-belong to this addition.
+Added on 2026-12-18, the last three files and the budget 20 run on 2026-12-19.
+No Lean source of the original project was changed, and none of the new
+modules is imported by the default target `Erdos406`. Eight files belong to
+this addition.
 
 | File | Purpose |
 |---|---|
@@ -11,6 +12,9 @@ belong to this addition.
 | `verify_budget.py` | Runs the sweep for a chosen w and P and assembles the theorems |
 | `tools/KernelBudget8.lean` | Budget 8 by the kernel alone: digit sum at least 10 |
 | `tools/Explore.lean` | Exploration only: how deep the search survives |
+| `tools/UseBudget20.lean` | Prints the budget 20 theorems with their axioms |
+| `Erdos406/AllBudgets.lean` | The full conjecture, reduced to the family of all sweeps |
+| `tools/AllBudgets.lean` | Prints that reduction with its axioms |
 
 ## What a passing sweep proves
 
@@ -36,7 +40,8 @@ python3 verify_budget.py --budget 20 --precision 160 --workers 8
 
 The theorems land in `Checks/Ordinary20P160Native/Result.lean` as
 `digitSum22`, `digitTwo` and `localBound`. Repeat the command to resume.
-`--kernel` replaces `native_decide` by `decide +kernel`.
+`--kernel` replaces `native_decide` by `decide +kernel`. After a passing run,
+`lake env lean tools/UseBudget20.lean` prints the three statements.
 
 ## Status
 
@@ -45,7 +50,7 @@ The theorems land in `Checks/Ordinary20P160Native/Result.lean` as
 | 8 | 50 | kernel only | digit sum ≥ 10 | passed, 36 s on one core (`lake env lean tools/KernelBudget8.lean`) |
 | 12 | 86 | native | digit sum ≥ 14 | passed, 9 s on six workers |
 | 18 | 122 | native | digit sum ≥ 20 | passed with the original `verify.py`, 132 s on twelve workers |
-| 20 | 160 | native | digit sum ≥ 22 | **not run yet** |
+| 20 | 160 | native | digit sum ≥ 22 | passed, 1241 s on sixteen workers (`evidence/macos-arm64/ordinary-budget20-native.txt`). `../reproduction/ordinary.cpp` with weight 20 agrees |
 | 22 | 170 or more | native | digit sum ≥ 24 | **not run yet** |
 
 Budget 8 at precision 49 leaves one surviving prefix, so 50 is the least
@@ -68,8 +73,8 @@ narrow one at budget 22. These numbers are measurements, not theorems.
 
 One center-0 job at precision 160 took 8 to 9 seconds at budget 18 and about
 60 seconds at budget 20 on an Apple M5 Pro. The whole budget 20 sweep has 491
-jobs and should need about three CPU-hours. Each further two units of budget
-multiply the cost by about seven.
+jobs. It needed about 5 worker-hours on a fully loaded machine. Each further
+two units of budget multiply the cost by about seven.
 
 ```sh
 lake env lean --run tools/Explore.lean ordinary 0 2 150 10 170
@@ -77,3 +82,40 @@ lake env lean --run tools/Explore.lean ordinary 0 2 150 10 170
 
 The arguments are mode, center, first r, last r, budget and precision. The
 interpreter is slow above budget 12.
+
+## The whole conjecture as a family of finite checks
+
+`Erdos406/AllBudgets.lean` states Erdős problem 406 in full,
+
+```lean
+def Conjecture : Prop :=
+  ∀ n : Nat, (∀ p : Nat, (2^n / 3^p) % 3 ≠ 2) ↔ (n = 0 ∨ n = 2 ∨ n = 8)
+```
+
+and proves with the kernel alone that it follows if the sweep passes at
+arbitrarily large even budgets:
+
+```lean
+def BudgetsPass : Prop :=
+  ∀ s : Nat, ∃ w P : Nat, s ≤ w ∧ w % 2 = 0 ∧ 6 ≤ P ∧ sweepAt .ordinary w P = true
+
+theorem conjecture_of_budgets (h : BudgetsPass) : Conjecture
+```
+
+The reason is short. Every exponent has a finite digit sum, and a passing
+sweep at budget w settles all exponents with digit sum at most w + 1.
+
+This is a reduction, not a proof of the conjecture. `BudgetsPass` is an
+infinite family of finite computations. The budgets up to 20 have been run,
+each further two units cost about seven times more, and no argument is known
+that covers all budgets at once. A sweep that fails at one precision may pass
+at a higher one, so a failing run would not disprove anything either.
+
+`BudgetsPass` also asks for more than the conjecture: for each budget, a bound
+on the position of the digit 2 above r that does not depend on r. Whether it
+follows from the conjecture is not known.
+
+```sh
+lake build Erdos406.AllBudgets
+lake env lean tools/AllBudgets.lean
+```
