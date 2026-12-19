@@ -2,7 +2,7 @@
 
 Added on 2026-12-18. No Lean source of the original project was changed, and
 neither new module is imported by the default target `Erdos406`. Five files
-are new.
+belong to this addition.
 
 | File | Purpose |
 |---|---|

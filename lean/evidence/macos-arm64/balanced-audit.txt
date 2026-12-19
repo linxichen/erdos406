@@ -1,0 +1,17 @@
+Erdos406.Checks.BalancedNative.signedWeight18 {n : Nat} (hn : 8 < n) (hx : ¬Weights.HasTwo n) : 18 ≤ Weights.balanced n
+Erdos406.Checks.BalancedNative.signedTerms18 {n : Nat} (hn : 8 < n) (hx : ¬Weights.HasTwo n) (pos neg : List Nat)
+  (he : n + Weights.powSum neg = Weights.powSum pos) : 18 ≤ pos.length + neg.length
+'Erdos406.Checks.BalancedNative.signedWeight18' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Erdos406.Checks.BalancedNative.signedTerms18' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+signedPrefix160 (n r t : Nat) (he : n % 2 = 0) (ht : t % 3 ≠ 0) (hw : balancedPrefix n (r + 160) ≤ 16)
+  (hc : (∃ a, Weights.PositiveCenter n r t a) ∨ ∃ b, Weights.NegativeCenter n r t b) :
+  ∃ p, r < p ∧ p ≤ r + 160 ∧ trit n p = 2
+'signedPrefix160' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]

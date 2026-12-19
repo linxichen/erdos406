@@ -11,7 +11,7 @@ Write b(n) for the position of the first ternary digit 2 of 2^n, counting the un
 | **Three powers.** If n = 3^i + 3^j + 3^ℓ − 1 with i ≤ j ≤ ℓ and n ∉ {2, 8}, then b(n) ≤ j + 25. Equality holds exactly at (20, 23, 29). | Lean kernel |
 | **One power.** b(3^i − 1) = i + 5 for every i ≥ 4, and b(26) = 10. | Lean kernel |
 | **Digit sum.** If n > 8 and 2^n has no digit 2, the ternary digit sum of n is at least 20. For digit sum at most 18, a digit 2 occurs at most 122 positions above r, where n = a + 3^r t is the center decomposition of the paper, and 122 is sharp. | Lean with `native_decide` (375 cases), C++ |
-| **Signed powers.** If n > 8 and 2^n has no digit 2, then n is not a sum of fewer than 18 signed powers of three. | Reduction: Lean kernel. The 798 cases: C++ only so far. The Lean sweep has not completed yet. |
+| **Signed powers.** If n > 8 and 2^n has no digit 2, then n is not a sum of fewer than 18 signed powers of three. For even n with at most 16 nonzero balanced digits in positions 0 through r + 159, a digit 2 occurs at most 160 positions above r. | Lean with `native_decide` (798 cases), C++ |
 | **Any budget.** A passing digit-sum sweep at an even budget w gives digit sum at least w + 2. Budget 8 is checked by the kernel alone. | Lean kernel |
 
 Every reduction from unbounded parameters to finite checks is proved in Lean with the kernel alone. "Lean kernel" means no axioms beyond `propext`, `Classical.choice` and `Quot.sound`. `native_decide` adds trust in the Lean compiler. The C++ searches are independent evidence that Lean never reads.
@@ -33,7 +33,7 @@ cd lean
 sh check.sh
 ```
 
-The two large sweeps are separate. The first takes minutes, the second many hours:
+The two large sweeps are separate. The first takes a few minutes. The second needed about 110 processor-hours on an Apple M5 Pro and can be stopped and resumed:
 
 ```sh
 python3 verify.py ordinary --workers 8
@@ -64,9 +64,11 @@ latexmk -pdf erdos406.tex
 | Audit, standalone theorem, controls, kernel-only budget 8 | macOS arm64 | pass | `lean/evidence/macos-arm64/` |
 | Ordinary sweep, 375 cases | Linux x86_64, 8 workers | pass, 344 s | `lean/evidence/linux-x86_64/ordinary-native.txt` |
 | Ordinary sweep, 375 cases | macOS arm64, 12 workers | pass, 132 s | `lean/evidence/macos-arm64/ordinary-native.txt` |
-| Balanced sweep, 798 cases | macOS arm64, 14 workers | started 2026-12-18, not complete | |
+| Balanced sweep, 798 cases | macOS arm64, 14 then 17 workers | pass, 7 h 15 min | `lean/evidence/macos-arm64/balanced-native-part1.txt` and `balanced-native-part2.txt` |
 | C++ searches, 798 and 489 cases | 64-bit Linux | no survivor | `reproduction/*.log` |
 | `ordinary.cpp` rerun, 489 cases | macOS arm64 | identical to `ordinary18.log`, 142 s | |
+
+The balanced sweep was stopped once on purpose after 319 of its 639 blocks, to raise the number of workers, and resumed from the block cache. Part 1 is the log up to the stop. Part 2 is the resumed run, which ends with the final theorems and their axioms.
 
 ## Sources
 
@@ -74,7 +76,7 @@ latexmk -pdf erdos406.tex
 
 * the Linux logs moved to `lean/evidence/linux-x86_64/`, the two `SHA256SUMS` files were dropped, and `lean/.gitignore` was merged into the top-level `.gitignore`;
 * `lean/README.md` and `reproduction/README.md` were adapted to this layout;
-* added to `lean/`: `Erdos406/ChunksAt.lean`, `Erdos406/Budget.lean`, `verify_budget.py`, `tools/KernelBudget8.lean`, `tools/Explore.lean`, `BUDGET.md` and the macOS logs;
+* added to `lean/`: `Erdos406/ChunksAt.lean`, `Erdos406/Budget.lean`, `verify_budget.py`, `tools/KernelBudget8.lean`, `tools/Explore.lean`, `tools/UseBalanced.lean`, `BUDGET.md` and the macOS logs;
 * added to `reproduction/`: `crosscheck.py`;
 * added `paper/erdos406.tex`, written from the research note and the Lean statements.
 

@@ -51,9 +51,8 @@ The proofs reduce the unbounded parameters to finite computations by the
 $3$-adic lifting method of Ullberg and Audric.
 The first result and all reductions are checked by the kernel of the Lean~4
 proof assistant.
-The finite search behind the second result is checked by Lean's native
-evaluator. The search behind the third has so far been carried out by a C++
-program only.
+The finite searches behind the second and third results are checked by
+Lean's native evaluator and, independently, by C++ programs.
 The unrestricted conjecture remains open.
 \end{abstract}
 
@@ -198,7 +197,7 @@ Theorem~\ref{thm:three}, Proposition~\ref{prop:single}
 Theorem~\ref{thm:ordinary}(1),(2)
   & kernel & native, $375$ cases; C++ \\
 Theorem~\ref{thm:balanced}(1),(2)
-  & kernel & C++ only, $798$ cases \\
+  & kernel & native, $798$ cases; C++ \\
 The witnesses in Theorems~\ref{thm:three}, \ref{thm:ordinary}(3),
 \ref{thm:balanced}(3)
   & & kernel \\
@@ -208,14 +207,6 @@ The witnesses in Theorems~\ref{thm:three}, \ref{thm:ordinary}(3),
 ``native'' means Lean's native evaluator (Section~\ref{ss:native}), and
 ``C++'' means the programs of Section~\ref{sec:search}.}\label{tab:status}
 \end{table}
-
-\begin{remark}
-Parts (1) and (2) of Theorem~\ref{thm:balanced} currently depend on a
-C++ search that no proof assistant has checked. Lean proves that they follow
-from a Boolean statement \lean{sweep .balanced 160 = true}, and a script
-that evaluates this statement inside Lean is part of the project. Its full run
-had not finished when this draft was written.
-\end{remark}
 
 \subsection{Earlier work on these restrictions}
 The lifting identity of Section~\ref{sec:lifting}, the five centers of
@@ -539,6 +530,8 @@ Neither search found a survivor.
 calls. A separate one-digit implementation in Python agrees with it on $246$
 scaled-down cases, at precision $10$ with budget $6$ and at precision $40$
 with budget $7$, where survivors exist ($3{,}478$ and $369$ in total).
+Lean evaluates the same $798$ cases, one digit at a time, with the same
+outcome (Section~\ref{ss:native}).
 By Proposition~\ref{prop:sound}, Lemma~\ref{lem:centers} and parity this
 gives Theorem~\ref{thm:balanced}(1),(2).
 
@@ -627,9 +620,12 @@ The ordinary sweep at precision $122$ has $375$ cases and gives
 \lean{digitSum20} and \lean{sharp122}, that is Theorem~\ref{thm:ordinary}. On
 an Apple M5~Pro it took $132$ seconds on twelve workers, about $24$
 processor-minutes.
-The balanced sweep at precision $160$ has $798$ cases. Its reduction is
-kernel-checked, but its full evaluation in Lean had not finished when this
-draft was written, as noted in Section~\ref{ss:status}.
+The balanced sweep at precision $160$ has $798$ cases and gives
+\lean{signedWeight18} and \lean{signedTerms18}, that is
+Theorem~\ref{thm:balanced}(1), and with \lean{balanced160\_bound} also
+Theorem~\ref{thm:balanced}(2). On the same machine it took $7$ hours and
+$15$ minutes on fourteen and later seventeen workers, about $110$
+processor-hours.
 
 \subsection{Other budgets}
 The reduction for the digit sum is also formalized for an arbitrary budget
