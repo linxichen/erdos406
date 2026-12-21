@@ -1,8 +1,8 @@
 # The ordinary digit-sum test at any budget
 
-Added on 2026-12-18, the last three files and the budget 20 run on 2026-12-19.
+Added on 2026-12-18, the last three files and the budget 20 run on 2026-12-19, the budget 22 run on 2026-12-20.
 No Lean source of the original project was changed, and none of the new
-modules is imported by the default target `Erdos406`. Eight files belong to
+modules is imported by the default target `Erdos406`. Nine files belong to
 this addition.
 
 | File | Purpose |
@@ -13,6 +13,7 @@ this addition.
 | `tools/KernelBudget8.lean` | Budget 8 by the kernel alone: digit sum at least 10 |
 | `tools/Explore.lean` | Exploration only: how deep the search survives |
 | `tools/UseBudget20.lean` | Prints the budget 20 theorems with their axioms |
+| `tools/UseBudget22.lean` | The same for budget 22 at precision 180 |
 | `Erdos406/AllBudgets.lean` | The full conjecture, reduced to the family of all sweeps |
 | `tools/AllBudgets.lean` | Prints that reduction with its axioms |
 
@@ -51,7 +52,8 @@ The theorems land in `Checks/Ordinary20P160Native/Result.lean` as
 | 12 | 86 | native | digit sum ≥ 14 | passed, 9 s on six workers |
 | 18 | 122 | native | digit sum ≥ 20 | passed with the original `verify.py`, 132 s on twelve workers |
 | 20 | 160 | native | digit sum ≥ 22 | passed, 1241 s on sixteen workers (`evidence/macos-arm64/ordinary-budget20-native.txt`). `../reproduction/ordinary.cpp` with weight 20 agrees |
-| 22 | 170 or more | native | digit sum ≥ 24 | **not run yet** |
+| 22 | 180 | native | digit sum ≥ 24 | passed, 9838 s on sixteen workers (`evidence/macos-arm64/ordinary-budget22-native.txt`). `ordinary.cpp` with weight 22 and precision 180 agrees |
+| 24 | 190 or more | native | digit sum ≥ 26 | **not run yet** |
 
 Budget 8 at precision 49 leaves one surviving prefix, so 50 is the least
 precision there.
@@ -73,8 +75,9 @@ narrow one at budget 22. These numbers are measurements, not theorems.
 
 One center-0 job at precision 160 took 8 to 9 seconds at budget 18 and about
 60 seconds at budget 20 on an Apple M5 Pro. The whole budget 20 sweep has 491
-jobs. It needed about 5 worker-hours on a fully loaded machine. Each further
-two units of budget multiply the cost by about seven.
+jobs. It needed about 5 worker-hours on a fully loaded machine. The budget 22
+sweep at precision 180 has 553 jobs and needed about 44 worker-hours. Each
+further two units of budget multiply the cost by about eight.
 
 ```sh
 lake env lean --run tools/Explore.lean ordinary 0 2 150 10 170
@@ -106,8 +109,8 @@ The reason is short. Every exponent has a finite digit sum, and a passing
 sweep at budget w settles all exponents with digit sum at most w + 1.
 
 This is a reduction, not a proof of the conjecture. `BudgetsPass` is an
-infinite family of finite computations. The budgets up to 20 have been run,
-each further two units cost about seven times more, and no argument is known
+infinite family of finite computations. The budgets up to 22 have been run,
+each further two units cost about eight times more, and no argument is known
 that covers all budgets at once. A sweep that fails at one precision may pass
 at a higher one, so a failing run would not disprove anything either.
 

@@ -45,7 +45,7 @@ The mathematical reduction for the 798-job signed proof passes the kernel audit 
 | Concrete ordinary and balanced witnesses | Erdos406.ordinaryFirst, Erdos406.balancedFirst | Default kernel build |
 | Ordinary digit sum at least 20 and sharp local offset 122 | Erdos406.Sparse.ordinary20_at122, ordinary122_sharp | Default reduction plus the ordinary sweep |
 | At least 18 signed terms and a local prefix bound | Erdos406.Sparse.signed18, balanced160_bound | Default reduction plus the balanced sweep |
-| Digit sum at least w + 2 from a sweep at any even budget w | Erdos406.Sparse.ordinary_ge_of_sweep | Erdos406.Budget plus a sweep, see BUDGET.md. Budget 20 gives 22 |
+| Digit sum at least w + 2 from a sweep at any even budget w | Erdos406.Sparse.ordinary_ge_of_sweep | Erdos406.Budget plus a sweep, see BUDGET.md. Budget 22 gives 24 |
 | The full conjecture, if the sweep passes at arbitrarily large even budgets | Erdos406.conjecture_of_budgets | Erdos406.AllBudgets, kernel only. The hypothesis is not proved, see BUDGET.md |
 
 The mathematical statements are printed by `lake env lean Audit.lean`. In particular, inspect the left-hand hypotheses of each theorem. A theorem taking a Boolean equality as an argument still needs a proof of that equality. The default build verifies the reductions to finite checks. It proves the three-power theorem outright.
@@ -83,7 +83,7 @@ An example that uses the result for every exponent above 8 with digit sum at mos
 
 After the balanced run, the analogous names are Erdos406.Checks.BalancedNative.signedWeight18 and Erdos406.Checks.BalancedNative.signedTerms18. The allChecked theorem also discharges the hypothesis of Erdos406.Sparse.balanced160_bound when you import Erdos406.Local160. Run `lake env lean tools/UseBalanced.lean` to print all three statements with their axioms.
 
-After the budget 20 run of verify_budget.py, the names are Erdos406.Checks.Ordinary20P160Native.digitSum22, digitTwo and localBound. Run `lake env lean tools/UseBudget20.lean` to print them. BUDGET.md describes this run and the reduction of the full conjecture to the sweeps at all budgets.
+After the budget 20 run of verify_budget.py, the names are Erdos406.Checks.Ordinary20P160Native.digitSum22, digitTwo and localBound. Run `lake env lean tools/UseBudget20.lean` to print them. After the budget 22 run at precision 180 they are Erdos406.Checks.Ordinary22P180Native.digitSum24, digitTwo and localBound, printed by tools/UseBudget22.lean. That run passed on 2026-12-20 in 2 hours 44 minutes on sixteen workers, with the log ordinary-budget22-native.txt. BUDGET.md describes these runs and the reduction of the full conjecture to the sweeps at all budgets.
 
 ## What is trusted
 

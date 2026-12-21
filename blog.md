@@ -38,7 +38,7 @@ The idea is to sort the exponents n by how simple n itself looks in base three, 
 
 1. **Three powers of three.** If n is one less than a sum of three powers of three, then 2^n has a digit 2, and I can say where: at most 25 places above the middle power. The number 25 cannot be improved. The exponent n = 68,728,007,328,110 is the unique one that needs all 25.
 
-2. **Digit sum.** Add up the base-three digits of n. If a new example exists, this sum is at least 22. So every exponent with a small digit sum is ruled out, however long it is.
+2. **Digit sum.** Add up the base-three digits of n. If a new example exists, this sum is at least 24. So every exponent with a small digit sum is ruled out, however long it is.
 
 3. **Signed powers of three.** Allow subtraction as well: write n as a sum and difference of powers of three. A new example would need at least 18 terms. This covers exponents the digit sum misses. For instance 3^1000 − 1 has digit sum 2000 but needs only two signed terms.
 
@@ -56,9 +56,9 @@ The largest search took about 110 processor-hours on a laptop.
 
 ## How far this goes
 
-The digit-sum result is one rung of a ladder. The search for sums up to 20 gives the bound 22. A search for sums up to 22 would give 24, and so on. I proved in Lean that if every rung could be climbed, the full conjecture would follow.
+The digit-sum result is one rung of a ladder. The search for sums up to 22 gives the bound 24. A search for sums up to 24 would give 26, and so on. I proved in Lean that if every rung could be climbed, the full conjecture would follow.
 
-That is not a proof of the conjecture. There are infinitely many rungs, and each one costs about seven times as much as the one before. The rung I reached took five processor-hours. Ten rungs higher would take more than a hundred thousand years of processor time. Settling the problem needs an idea that handles all rungs at once, and nobody has one yet.
+That is not a proof of the conjecture. There are infinitely many rungs, and each one costs about eight times as much as the one before. The rung I reached took 44 processor-hours. Ten rungs higher would take millions of years of processor time. Settling the problem needs an idea that handles all rungs at once, and nobody has one yet.
 
 ## Where to find it
 

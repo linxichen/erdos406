@@ -46,6 +46,13 @@ On 2026-12-18 this build of `ordinary.cpp` reproduced `ordinary18.log` byte for 
     ./ordinary 20 > ordinary20.new
     cmp ordinary20.log ordinary20.new
 
+On 2026-12-20 weight 22 was run at precision 180 in 8,625 seconds with no survivor: 553 cases, 37,888,889,373 nodes, depth 144. The output is `ordinary22.log`. Precision is a constant in the source, so this run used a copy with `P=160` changed to `P=180`:
+
+    sed 's/P=160;/P=180;/' ordinary.cpp > ordinary180.cpp
+    clang++ -std=c++17 -O3 -I"$(brew --prefix)/include" -L"$(brew --prefix)/lib" ordinary180.cpp -lgmpxx -lgmp -o ordinary180
+    ./ordinary180 22 > ordinary22.new
+    cmp ordinary22.log ordinary22.new
+
 ## Files and audit details
 
 * search.cpp handles balanced ternary. Its output balanced16.log has columns for total budget, center a, valuation r, recursive walk calls, exact checkpoints, deepest checkpoint, surviving prefixes, and elapsed seconds. The deepest checkpoint does not measure the position of the first digit 2.
